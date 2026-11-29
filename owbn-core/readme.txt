@@ -4,7 +4,7 @@ Tags: owbn, vampire, larp, sso, accessschema
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.13.6
+Stable tag: 1.13.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Provides shared functionality across all One World by Night sites:
 == Changelog ==
 
 Releases 1.10.0 to 1.12.7 are in the repository's commit history.
+
+= 1.13.7 =
+* My Board: each chronicle's tile has a Payment History link to the bottom of the chronicle's public page.
 
 = 1.13.6 =
 * Role cache: a member's roles are kept 7 days instead of 24 hours. Role changes still reach every site within 15 minutes through the change feed, and signing in or Refresh my Roles fetches them at once. Member sites had been asking the role server about 1,300 times a day, one refresh per cached member per day.

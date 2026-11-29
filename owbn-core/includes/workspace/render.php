@@ -210,6 +210,7 @@ function owc_workspace_render_chronicle_tile( $slug, $user_id ) {
 	}
 	$out .= '</h4><ul class="owc-ws-links">';
 	$out .= '<li><a href="' . esc_url( owc_workspace_sso_link( $chronicles_url, 'chronicle-detail/?slug=' . $slug ) ) . '" target="_blank">' . esc_html__( 'View Chronicle', 'owbn-core' ) . '</a></li>';
+	$out .= '<li><a href="' . esc_url( $chronicles_url . '/chronicle-detail/?slug=' . rawurlencode( $slug ) . '#owc-payment-history' ) . '" target="_blank">' . esc_html__( 'Payment History', 'owbn-core' ) . '</a></li>';
 	if ( $can_edit && $chron_post_id ) {
 		$out .= '<li><a href="' . esc_url( owc_workspace_sso_link( $chronicles_url, 'wp-admin/post.php?post=' . $chron_post_id . '&action=edit' ) ) . '" target="_blank">' . esc_html__( 'Chronicle Information Form', 'owbn-core' ) . '</a></li>';
 	}

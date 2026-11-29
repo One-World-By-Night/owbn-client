@@ -51,6 +51,7 @@ function owc_render_chronicle_detail(array $chronicle): string
         <?php echo owc_render_satellite_parent($chronicle); ?>
         <?php echo owc_render_chronicle_territories($chronicle); ?>
         <?php echo owc_render_entity_vote_history('chronicle', $chronicle['slug'] ?? ''); ?>
+        <?php echo apply_filters('owc_chronicle_detail_bottom', '', $chronicle); ?>
     </div>
 <?php
     return ob_get_clean();
