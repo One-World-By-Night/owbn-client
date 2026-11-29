@@ -12,6 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/chronicle-history.php';
+
 /**
  * Check if current user has report access via ASC roles.
  *
@@ -259,8 +261,10 @@ function owc_oat_page_reports() {
         return;
     }
 
-    $scope   = owc_oat_reports_user_scope();
-    $report  = isset( $_GET['report'] ) ? sanitize_text_field( $_GET['report'] ) : 'entries_by_domain';
+    $scope        = owc_oat_reports_user_scope();
+    $can_history  = owc_oat_history_can_read();
+    $default_tab  = ( $can_history && empty( $scope['is_global'] ) ) ? 'chronicle_history' : 'entries_by_domain';
+    $report       = isset( $_GET['report'] ) ? sanitize_text_field( $_GET['report'] ) : $default_tab;
     $filters = array(
         'chronicle' => isset( $_GET['chronicle'] ) ? sanitize_text_field( $_GET['chronicle'] ) : '',
         'genre'     => isset( $_GET['genre'] ) ? sanitize_text_field( $_GET['genre'] ) : '',
@@ -273,6 +277,7 @@ function owc_oat_page_reports() {
     $reports = array(
         'chronicle_reports'       => 'Chronicle Reports',
         'chronicle_reports_pending' => 'Pending Reports',
+        'chronicle_history'       => 'Chronicle History',
         'entries_by_domain'       => 'Entries by Domain',
         'entries_by_status'       => 'Entries by Status',
         'entries_by_coordinator'  => 'Entries by Coordinator',
@@ -281,6 +286,9 @@ function owc_oat_page_reports() {
         'da_by_level'             => 'DA by Level',
         'recent_activity'         => 'Recent Activity',
     );
+    if ( ! $can_history ) {
+        unset( $reports['chronicle_history'] );
+    }
 
     ?>
     <div class="wrap">
@@ -299,7 +307,7 @@ function owc_oat_page_reports() {
 
         <?php
         $show_all     = ! empty( $_GET['show_all'] );
-        $can_show_all = ! $scope['is_global'] && ! empty( $scope['genres'] );
+        $can_show_all = ! $scope['is_global'] && ! empty( $scope['genres'] ) && 'chronicle_history' !== $report;
         if ( $can_show_all ) :
             $base = admin_url( 'admin.php?page=owc-oat-reports&report=' . urlencode( $report ) );
             foreach ( $filters as $fk => $fv ) {
@@ -501,6 +509,10 @@ function owc_oat_render_report( $report, $filters, $scope ) {
             }
             echo '</tbody></table>';
             echo '<p style="color:#666;margin-top:8px;">' . esc_html( sprintf( '%d pending', count( $pending_rows ) ) ) . '</p>';
+            break;
+
+        case 'chronicle_history':
+            owc_oat_history_render();
             break;
 
         case 'ru_active':
