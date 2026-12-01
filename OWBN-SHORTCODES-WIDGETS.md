@@ -266,6 +266,31 @@ Every widget has a **Style tab** in Elementor with these controls:
 
 ---
 
+## Elementor — AccessSchema Visibility
+
+Every Elementor widget, container, section and column (ours and Elementor's own) has an **AccessSchema Visibility** section on its **Advanced** tab, right under Responsive. Needs owbn-core 1.14.0.
+
+- **Restrict by AccessSchema:** Yes or No.
+- **Visible to:** one role per line. The element shows when the visitor holds a role matching any line.
+
+| Pattern | Who sees it |
+| ------- | ----------- |
+| `chronicle/*/hst` | The HST of any chronicle |
+| `chronicle/kony/**` | Anyone with a role in KONY |
+| `coordinator/**` | Anyone with a coordinator role |
+| `exec/*/coordinator` | Any executive coordinator |
+| `chronicle/kony/hst` | KONY's HST only |
+
+- `*` is one part of the path, `**` any number of parts. Only a whole part can be a wildcard: `chronicle/k*/hst` matches nothing.
+- Paths are singular: `chronicle`, `coordinator`, `exec`. `chronicles/*/hst` matches nobody.
+- Case and stray spaces don't matter.
+- Signed-out visitors, anyone without a matching role, and everyone when the list is empty get nothing: the element is left out of the page, not hidden with CSS. Hiding a container hides everything in it.
+- The Elementor editor and its preview always show the element.
+- Roles come from what the site already holds for the visitor (updated by the daily sync and the role-change feed); a page view never calls the role server. Someone who just got a role can use **Refresh my Roles** in the toolbar.
+- A restricted element always renders fresh under Elementor's element cache, and its text stays out of the plain-text copy Elementor saves into the page for search and feeds.
+
+---
+
 ## Archivist Widgets
 
 These are in the **Archivist Toolkit** category in Elementor.
