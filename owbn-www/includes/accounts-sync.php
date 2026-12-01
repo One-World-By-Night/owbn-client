@@ -1,7 +1,8 @@
 <?php
 /**
- * Account list for the archivist's daily account sync: every account's login, email, names and player id,
- * answered only to a request that carries the sync key. The key opens this route and nothing else.
+ * Account list for the archivist's daily account sync: every account's login, email, names, player id and AccessSchema
+ * roles (the same list the /roles route gives for that account), answered only to a request that carries the sync key.
+ * The key opens this route and nothing else.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -40,6 +41,7 @@ function owbn_www_accounts_sync_list() {
 	foreach ( $rows as $r ) {
 		$meta[ (int) $r->user_id ][ $r->meta_key ] = (string) $r->meta_value;
 	}
+	$roles    = function_exists( 'accessSchema_get_user_roles' );
 	$accounts = array();
 	foreach ( $wpdb->get_results( "SELECT ID, user_login, user_email, display_name FROM {$wpdb->users} ORDER BY ID" ) as $u ) {
 		$id         = (int) $u->ID;
@@ -52,6 +54,10 @@ function owbn_www_accounts_sync_list() {
 			'last_name'    => isset( $meta[ $id ]['last_name'] ) ? $meta[ $id ]['last_name'] : '',
 			'player_id'    => isset( $meta[ $id ]['player_id'] ) ? $meta[ $id ]['player_id'] : '',
 		);
+		if ( $roles ) {
+			$r = accessSchema_get_user_roles( $id );
+			$accounts[ count( $accounts ) - 1 ]['roles'] = is_array( $r ) ? array_values( $r ) : array();
+		}
 	}
 	$response = new WP_REST_Response( array( 'total' => count( $accounts ), 'accounts' => $accounts ) );
 	$response->header( 'Cache-Control', 'no-store' );
