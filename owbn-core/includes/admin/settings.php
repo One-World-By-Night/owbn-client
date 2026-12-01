@@ -424,7 +424,7 @@ add_action('admin_init', function () {
     ]);
     register_setting($g, owc_option_name('asc_cache_ttl'), [
         'type'              => 'integer',
-        'default'           => 86400,
+        'default'           => defined( 'OWC_ASC_CACHE_TTL' ) ? OWC_ASC_CACHE_TTL : 604800,
         'sanitize_callback' => 'absint',
     ]);
 });

@@ -339,7 +339,7 @@ msgid "Role Cache TTL (seconds)"
 msgstr ""
 
 #: includes/admin/settings-tabs/tab-accessschema.php:80
-msgid "How long to cache user roles. 0 = no caching. Default: 86400 (24 hours)"
+msgid "How long to cache user roles. 0 = no caching. Default: 604800 (7 days)"
 msgstr ""
 
 #: includes/admin/settings-tabs/tab-accessschema.php:92
