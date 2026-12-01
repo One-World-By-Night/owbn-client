@@ -13,6 +13,7 @@ require_once __DIR__ . '/core/init.php';
 
 // ── Shared utilities ────────────────────────────────────────────────────────
 require_once __DIR__ . '/utils/init.php';
+require_once __DIR__ . '/utils/role-patterns.php';
 
 // ── Helpers (countries, etc.) ───────────────────────────────────────────────
 require_once __DIR__ . '/helpers/init.php';
@@ -48,6 +49,10 @@ require_once __DIR__ . '/gateway/init.php';
 if ( file_exists( __DIR__ . '/elementor/widgets-loader.php' ) ) {
     require_once __DIR__ . '/elementor/widgets-loader.php';
 }
+
+// ── AccessSchema visibility on Elementor elements ─────────────────────────
+require_once __DIR__ . '/elementor/asc-visibility.php';
+
 // ── Workspace links (option storage + render helper) ──────────────────────
 require_once __DIR__ . '/workspace/options.php';
 require_once __DIR__ . '/workspace/render.php';
