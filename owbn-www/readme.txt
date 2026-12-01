@@ -3,7 +3,7 @@ Contributors: oneWorldByNight
 Tags: owbn
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 0.4.6
+Stable tag: 0.4.7
 License: GPL-2.0-or-later
 
 Pieces only the public OWBN website uses, kept in git rather than in its child theme.
@@ -25,6 +25,9 @@ Pieces only the public OWBN website uses, kept in git rather than in its child t
   * A hidden field that bots fill in (rendered by the server; Gravity Forms' own honeypot needs its scripts, so it is off), and one visitor can send a form at most five times an hour.
 
 == Changelog ==
+
+= 0.4.7 =
+* POST /owbn/v1/accounts/sync-list also sends each account's AccessSchema roles, so the archivist's daily account sync brings everyone's roles in the same one call.
 
 = 0.4.6 =
 * The log-in screen opens with "Don't have an account? Request one here.", linking to the account request page, so a visitor on a phone sees how to get an account without opening the menu.
