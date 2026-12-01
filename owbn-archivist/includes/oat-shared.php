@@ -1228,3 +1228,111 @@ if ( ! function_exists( 'owc_oat_link_character_account_here' ) ) :
 		return array( 'linked' => $linked, 'account_id' => $user_id, 'account_name' => (string) $account->display_name );
 	}
 endif;
+
+if ( ! function_exists( 'owc_oat_account_mark_html' ) ) :
+	/**
+	 * The ✓/✗ in front of a player's name: green when the character is connected to an account, red when not. A button
+	 * that opens the account window for someone who may choose the account (can_link), plain text for anyone else.
+	 * Empty when the row carries no account flags (owc_oat_registry_account_flags()).
+	 *
+	 * @param array $row Character row with id, character_name, account_linked and can_link.
+	 * @return string HTML.
+	 */
+	function owc_oat_account_mark_html( array $row ) {
+		if ( ! array_key_exists( 'account_linked', $row ) ) {
+			return '';
+		}
+		$on    = ! empty( $row['account_linked'] );
+		$tip   = $on ? __( 'Connected to an account', 'owbn-archivist' ) : __( 'Not connected to an account', 'owbn-archivist' );
+		$class = 'oat-acct ' . ( $on ? 'oat-acct-on' : 'oat-acct-off' );
+		$glyph = $on ? '&#10003;' : '&#10007;';
+		$id    = (int) ( $row['id'] ?? 0 );
+		if ( ! empty( $row['can_link'] ) ) {
+			return sprintf(
+				'<button type="button" class="%1$s" data-char-id="%2$d" data-char-name="%3$s" title="%4$s" aria-label="%4$s">%5$s</button>',
+				esc_attr( $class ),
+				$id,
+				esc_attr( (string) ( $row['character_name'] ?? '' ) ),
+				esc_attr( $tip ),
+				$glyph
+			);
+		}
+		return sprintf( '<span class="%1$s" role="img" data-char-id="%2$d" title="%3$s" aria-label="%3$s">%4$s</span>', esc_attr( $class ), $id, esc_attr( $tip ), $glyph );
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_enqueue_account_modal' ) ) :
+	/**
+	 * Loads the account window (assets/js/oat-account-modal.js) with its strings and styles, and the ✓/✗ styles, on the
+	 * current page. Any button.oat-acct[data-char-id] on the page opens it.
+	 *
+	 * @return void
+	 */
+	function owc_oat_enqueue_account_modal() {
+		static $done = false;
+		if ( $done ) {
+			return;
+		}
+		$done    = true;
+		$js_url  = defined( 'OWC_ARCHIVIST_URL' ) ? OWC_ARCHIVIST_URL . 'includes/oat/assets/js/' : '';
+		$version = defined( 'OWC_ARCHIVIST_VERSION' ) ? OWC_ARCHIVIST_VERSION : '1.0.0';
+
+		wp_enqueue_script( 'owc-oat-account-modal', $js_url . 'oat-account-modal.js', array(), $version, true );
+		wp_add_inline_script( 'owc-oat-account-modal', 'window.oatAccountConfig = ' . wp_json_encode( array(
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'owc_oat_nonce' ),
+			'i18n'    => array(
+				'loading'       => __( 'Loading...', 'owbn-archivist' ),
+				'connected'     => __( 'Connected to an account', 'owbn-archivist' ),
+				'notConnected'  => __( 'Not connected to an account', 'owbn-archivist' ),
+				/* translators: %s: character name */
+				'acctTitle'     => __( 'Account for %s', 'owbn-archivist' ),
+				/* translators: %s: account name */
+				'acctCurrent'   => __( 'Connected to %s.', 'owbn-archivist' ),
+				'acctNone'      => __( 'Not connected to an account.', 'owbn-archivist' ),
+				'acctMoveOne'   => __( 'Only this character moves to the account you choose.', 'owbn-archivist' ),
+				/* translators: %s: player email */
+				'acctOtherOne'  => __( '1 other character carries the same Player Email (%s) and is not connected. It is connected to the same account.', 'owbn-archivist' ),
+				/* translators: 1: number of characters, 2: player email */
+				'acctOtherMany' => __( '%1$d other characters carry the same Player Email (%2$s) and are not connected. They are connected to the same account.', 'owbn-archivist' ),
+				'acctFind'      => __( 'Find an account', 'owbn-archivist' ),
+				'acctFindHint'  => __( 'Name, login or the whole email address', 'owbn-archivist' ),
+				'acctNoMatch'   => __( 'No account matches that.', 'owbn-archivist' ),
+				/* translators: %s: account name */
+				'acctConnectTo' => __( 'Connect to %s', 'owbn-archivist' ),
+				'acctClose'     => __( 'Close', 'owbn-archivist' ),
+				'acctSaving'    => __( 'Saving...', 'owbn-archivist' ),
+				'acctSame'      => __( 'It is already connected to that account.', 'owbn-archivist' ),
+				/* translators: %s: account name */
+				'acctDoneOne'   => __( 'Connected to %s.', 'owbn-archivist' ),
+				/* translators: 1: number of characters, 2: account name */
+				'acctDoneMany'  => __( '%1$d characters connected to %2$s.', 'owbn-archivist' ),
+				'acctFailed'    => __( 'Something went wrong. Try again in a moment.', 'owbn-archivist' ),
+			),
+		) ) . ';', 'before' );
+
+		wp_register_style( 'owc-oat-account-modal', false, array(), $version );
+		wp_enqueue_style( 'owc-oat-account-modal' );
+		wp_add_inline_style( 'owc-oat-account-modal', implode( "\n", array(
+			'.oat-acct { display: inline-block; min-width: 1.2em; margin-right: 6px; font-weight: 700; line-height: 1; }',
+			'.oat-acct-on { color: #1a7f37; }',
+			'.oat-acct-off { color: #b32d2e; }',
+			'button.oat-acct { border: 0; background: none; padding: 2px; cursor: pointer; font-size: inherit; border-radius: 3px; }',
+			'button.oat-acct:hover, button.oat-acct:focus-visible { outline: 1px solid currentColor; }',
+			'.oat-acct-dialog { width: min(520px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 20px; border: 1px solid #c3c4c7; border-radius: 6px; background: #fff; color: #1d2327; }',
+			'.oat-acct-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }',
+			'.oat-acct-dialog [hidden] { display: none !important; }',
+			'.oat-acct-dialog h3 { margin: 0 0 8px; font-size: 1.1em; }',
+			'.oat-acct-dialog p { margin: 6px 0; overflow-wrap: anywhere; }',
+			'.oat-acct-dialog label { display: block; }',
+			'.oat-acct-dialog input[type="text"] { width: 100%; max-width: none; box-sizing: border-box; margin-top: 4px; }',
+			'.oat-acct-results { list-style: none; margin: 8px 0; padding: 0; max-height: 40vh; overflow-y: auto; }',
+			'.oat-acct-results li { margin: 0; }',
+			'.oat-acct-results button { display: block; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-bottom: 1px solid #eee; background: none; color: inherit; cursor: pointer; overflow-wrap: anywhere; }',
+			'.oat-acct-results button:hover, .oat-acct-results button[aria-pressed="true"] { background: #f0f6fc; }',
+			'.oat-acct-msg.oat-acct-error { color: #b32d2e; }',
+			'.oat-acct-msg.oat-acct-ok { color: #1a7f37; }',
+			'.oat-acct-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }',
+		) ) );
+	}
+endif;
