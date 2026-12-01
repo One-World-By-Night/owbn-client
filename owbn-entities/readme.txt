@@ -4,7 +4,7 @@ Tags: owbn, vampire, larp, chronicles, coordinators, territories
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.1.12
+Stable tag: 1.1.13
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,9 @@ Provides entity display and management for One World by Night sites:
 Requires the OWBN Core plugin.
 
 == Changelog ==
+
+= 1.1.13 =
+* On a site that reads its chronicles from another site (www.owbn.net), a chronicle's page ends with the same Payment History section the chronicles site shows. The chronicles site draws it (owbn-chronicle-manager 2.20.1 or later) and it is kept five minutes; when it can't be reached the page shows the rest as before.
 
 = 1.1.12 =
 * The chronicle detail page ends with a filter, owc_chronicle_detail_bottom, so another plugin can add a section after the vote history.

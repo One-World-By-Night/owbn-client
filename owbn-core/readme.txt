@@ -4,7 +4,7 @@ Tags: owbn, vampire, larp, sso, accessschema
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.13.7
+Stable tag: 1.13.8
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Provides shared functionality across all One World by Night sites:
 == Changelog ==
 
 Releases 1.10.0 to 1.12.7 are in the repository's commit history.
+
+= 1.13.8 =
+* A read-only gateway key may read a chronicle's or coordinator's vote history (votes/by-entity), the same public list the chronicle pages show: restricted and draft votes are left out and anonymous, ranked or still-blind ballots show only "Voted". A public site holding a read-only key, such as www.owbn.net, can now show a chronicle's Vote History.
 
 = 1.13.7 =
 * My Board: each chronicle's tile has a Payment History link to the bottom of the chronicle's public page.

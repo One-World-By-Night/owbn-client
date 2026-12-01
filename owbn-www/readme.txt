@@ -3,7 +3,7 @@ Contributors: oneWorldByNight
 Tags: owbn
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 0.4.4
+Stable tag: 0.4.6
 License: GPL-2.0-or-later
 
 Pieces only the public OWBN website uses, kept in git rather than in its child theme.
@@ -15,6 +15,7 @@ Pieces only the public OWBN website uses, kept in git rather than in its child t
 * /chronicles/ sends visitors to Find a Game for good (301), with any query string.
 * Signed-in members: no WordPress toolbar unless they can edit the site, and avatars are an image built into the page, never fetched from Gravatar.
 * Log In (the OAuth 2.0 Single Sign On Client plugin): a `?auth=sso` link only returns members to an address on this site, and the plugin no longer rebuilds WordPress's rewrite rules on every request.
+* The log-in screen opens with "Don't have an account? Request one here." linking to /account-registration/ (in Portuguese when the screen is in Portuguese). The lost-password, reset and pop-up log-in screens don't show it.
 * The phone menu: tapping a caret opens or closes its submenu, tapping a label opens its page, and one submenu is open at a time (SmartMenus "accordion-link").
 * Four Gravity Forms, defined in `includes/forms-definitions.php` (each page carries its own introduction; the form's description isn't shown) and placed with `[owbn_www_form key="news|event|bad-first-game|listing-problem"]`. `wp eval 'var_dump( owbn_www_install_forms( <reviewer user id> ) );'` creates them or brings them up to date. Every field works with scripts blocked, and none of them uses AJAX.
   * Submit news and Submit an event go through a Gravity Flow "Marketing review" step. After an approval, Home and News & Events (and their /pt/ copies) are cleared from SiteGround's page cache, each page on its own, through SiteGround's Site Tools socket (with or without the SiteGround Speed Optimizer plugin). Approved news becomes a published post (featured image, submitter and team kept as post meta). An approved event becomes a published owbn-board event; this site must hold the events (`owbn_board_events_host` "1"). Its times are converted from the host chronicle's time zone. A rejection emails the submitter with the reviewer's note.
@@ -24,6 +25,12 @@ Pieces only the public OWBN website uses, kept in git rather than in its child t
   * A hidden field that bots fill in (rendered by the server; Gravity Forms' own honeypot needs its scripts, so it is off), and one visitor can send a form at most five times an hour.
 
 == Changelog ==
+
+= 0.4.6 =
+* The log-in screen opens with "Don't have an account? Request one here.", linking to the account request page, so a visitor on a phone sees how to get an account without opening the menu.
+
+= 0.4.5 =
+* POST /owbn/v1/accounts/sync-list: every account's login, email, names and player id for the archivist's daily account sync, answered only to the sync key (stored here as a SHA-256 hash).
 
 = 0.4.4 =
 * Equal-width buttons: on each page, every button in the content is as wide as the widest one, and never wider than its column on a phone.

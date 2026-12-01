@@ -182,7 +182,8 @@ function owbn_gateway_cors_headers( $served, $result, $request, $server ) {
 
 /**
  * Whether a gateway route only reads data a public site may show: the chronicle, coordinator and territory lists,
- * open votes, recent bylaw changes and upcoming events. Ballots, single votes, RSVPs, OAT and users are not.
+ * open votes, a chronicle's or coordinator's vote history, recent bylaw changes and upcoming events. Ballots, single
+ * votes, RSVPs, OAT and users are not.
  *
  * @param string $route REST route, e.g. "/owbn/v1/chronicles".
  * @return bool
@@ -194,6 +195,7 @@ function owbn_gateway_is_read_route( $route ) {
             '#^/owbn/v1/(chronicles|coordinators)(/[a-z0-9\-]+)?$#',
             '#^/owbn/v1/territories(/\d+|/by-slug/(chronicle|coordinator)/[a-z0-9\-]+)?$#',
             '#^/owbn/v1/wpvp/votes/open$#',
+            '#^/owbn/v1/votes/by-entity/(chronicle|coordinator)/[a-z0-9\-]+$#',
             '#^/owbn/v1/bylaws/clauses/recent$#',
             '#^/owbn/v1/events/(upcoming|upcoming-for-host|in-window)$#',
         )
