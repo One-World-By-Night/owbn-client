@@ -77,7 +77,7 @@ $cache_ttl  = get_option( owc_option_name( 'asc_cache_ttl' ), OWC_ASC_CACHE_TTL 
                     value="<?php echo esc_attr( $cache_ttl ); ?>"
                     class="small-text"
                     min="0" />
-                <p class="description"><?php esc_html_e( 'How long to cache user roles. 0 = no caching. Default: 86400 (24 hours)', 'owbn-core' ); ?></p>
+                <p class="description"><?php esc_html_e( 'How long to cache user roles. 0 = no caching. Default: 604800 (7 days)', 'owbn-core' ); ?></p>
             </td>
         </tr>
     </table>
