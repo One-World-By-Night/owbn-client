@@ -21,6 +21,7 @@ O OWBN Core roda em todos os sites da OWbN e os liga: crônicas, coordenadores, 
 
 - Montando um site: [Configurações Gerais](help/settings-general.md), e depois [Chronicles, Coordinators, Territories e Vote History](help/settings-data.md).
 - Cargos: [Configurações do accessSchema](help/settings-accessschema.md).
+- Mostrar parte de uma página só para alguns cargos: [Visibilidade por cargo no Elementor](help/elementor-visibility.md).
 - Algo não funciona: [Solução de problemas do OWBN Core](help/troubleshooting.md).
 
 ## Ajuda numa tela

@@ -16,7 +16,7 @@ wp-admin → **OWBN Core** → **Settings** → **accessSchema**.
   - **Local — accessSchema server plugin is installed on this site** - only the site that runs the role server.
   - **Remote — Connect to a remote accessSchema server** - every other site.
 - **Server URL** and **API Key** - the role server and its key. The key shows as dots and its last four characters; click in it to type a new one.
-- **Role Cache TTL (seconds)** - how long a member's roles are kept before they are looked up again. `0` means no caching; the default is 3600 (an hour).
+- **Role Cache TTL (seconds)** - how long a member's roles are kept before they are looked up again. `0` means no caching; the default is 604800 (7 days).
 - **Status** - how many members' roles are cached, and which plugins use the role lookup (**Registered Clients**).
 - **Search Data** - type to look through the roles this site has cached.
 
@@ -32,16 +32,17 @@ wp-admin → **OWBN Core** → **Settings** → **accessSchema**.
 ## Things to know
 
 - Roles change on the role server, never here. This site only keeps a copy for **Role Cache TTL** seconds.
-- A member's roles are looked up when they first need them, so a new role shows within the cache time or after **Refresh Roles**.
+- A role change on the role server reaches this site within about 15 minutes, or at once after **Refresh Roles**.
 - The role server answers about 60 lookups a minute per site. Refresh members a few at a time, never everyone at once.
 
 ## Troubleshooting
 
-- **Someone's new role doesn't work yet.** Click **Refresh Roles** on their profile, or wait out **Role Cache TTL**.
+- **Someone's new role doesn't work yet.** Click **Refresh Roles** on their profile, or wait about 15 minutes.
 - **Nobody's roles load.** Check **Server URL** and **API Key** against the role server's settings.
 
 ## Related
 
 - [Users](users.md)
+- [AccessSchema Visibility in Elementor](elementor-visibility.md)
 - [General Settings](settings-general.md)
 - [OWBN Core Troubleshooting](troubleshooting.md)

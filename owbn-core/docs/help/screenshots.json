@@ -7,7 +7,7 @@
 	"accounts": {
 		"archie": "Dana Whitfield, site admin"
 	},
-	"notes": "Captured from the archivist sandbox (~/owbn/_localwp-oat) after seed-help-shots.php: made-up people, chronicles and keys. OWBN Core's screens are English-only, so the Portuguese pages reuse these images with Portuguese alt text.",
+	"notes": "Captured from the archivist sandbox (~/owbn/_sandboxes/_localwp-oat) after seed-help-shots.php and seed-elementor-visibility-shot.php (Elementor page 9001): made-up people, chronicles and keys. OWBN Core's screens are English-only, so the Portuguese pages reuse these images with Portuguese alt text.",
 	"pages": {
 		"settings-general": [
 			{
@@ -117,6 +117,29 @@
 				"alt": {
 					"en": "The Users list with the ASC Roles and Player ID columns and the Filter by ASC role menu.",
 					"pt_BR": "A lista Users com as colunas ASC Roles e Player ID e o menu Filter by ASC role."
+				}
+			}
+		],
+		"elementor-visibility": [
+			{
+				"heading": "The screen",
+				"path": "/wp-admin/post.php?post=9001&action=elementor",
+				"account": "archie",
+				"steps": [
+					{
+						"click": ".elementor-navigator__element[data-id=\"f00a002\"] > .elementor-navigator__item"
+					},
+					{
+						"click": "#elementor-panel .elementor-tab-control-advanced"
+					},
+					{
+						"click": ".elementor-control-owc_asc_visibility_section"
+					}
+				],
+				"crop": "#elementor-panel",
+				"alt": {
+					"en": "Elementor's Edit Container panel on the Advanced tab: the AccessSchema Visibility section is open under Responsive, with Restrict by AccessSchema switched on and Visible to holding chronicle/*/hst and chronicle/lantern/st, above the help text on writing roles.",
+					"pt_BR": "O painel Edit Container do Elementor na aba Advanced: a seção AccessSchema Visibility está aberta abaixo de Responsive, com Restrict by AccessSchema ligado e Visible to com chronicle/*/hst e chronicle/lantern/st, acima do texto de ajuda sobre como escrever os cargos."
 				}
 			}
 		]
