@@ -284,10 +284,17 @@ function owbn_gateway_oat_registry_update_character( $request ) {
         }
     }
 
-    // The linked player may only mark the character inactive, dead or shelved.
-    if ( 'status' === $edit_mode && isset( $data['status'] ) && ! in_array( $data['status'], array( 'inactive', 'dead', 'shelved' ), true ) ) {
+    // The linked player may only mark the character inactive or shelved.
+    if ( 'status' === $edit_mode && isset( $data['status'] ) && ! in_array( $data['status'], owc_oat_player_self_statuses(), true ) ) {
         return owbn_gateway_respond( new WP_Error(
-            'forbidden', 'Players can only mark their own character as inactive, dead, or shelved. Contact an HST to reactivate.', array( 'status' => 403 )
+            'forbidden', owc_oat_player_status_refused_message(), array( 'status' => 403 )
+        ) );
+    }
+
+    // Dead: only the chronicle's HST, the office's Coordinator for an office NPC, or the Archivist.
+    if ( owc_oat_update_marks_dead( $character, $data ) && ! owc_oat_can_mark_dead( $character ) ) {
+        return owbn_gateway_respond( new WP_Error(
+            'forbidden', owc_oat_dead_refused_message(), array( 'status' => 403 )
         ) );
     }
 
@@ -595,9 +602,9 @@ function owbn_gateway_oat_registry_section_characters( $request ) {
     }
 
     $characters = OAT_Registry::get_section_characters( $user_id, $section_key );
-    return owbn_gateway_respond( array( 'characters' => array_map( function( $c ) {
+    return owbn_gateway_respond( array( 'characters' => owc_oat_registry_account_flags( array_map( function( $c ) {
         return (array) $c;
-    }, $characters ) ) );
+    }, $characters ) ) ) );
 }
 
 /**
@@ -617,7 +624,27 @@ function owbn_gateway_oat_registry_search( $request ) {
     }
 
     $characters = OAT_Registry::search_characters( $user_id, $q );
-    return owbn_gateway_respond( array_map( function( $c ) {
+    return owbn_gateway_respond( owc_oat_registry_account_flags( array_map( function( $c ) {
         return (array) $c;
-    }, $characters ) );
+    }, $characters ) ) );
+}
+
+/**
+ * Handle POST /owbn/v1/oat/registry/character/{id}/link-account
+ *
+ * Request body: { "user_id": 123, "preview": 0 }. The gateway user needs full edit rights on the character.
+ *
+ * @param WP_REST_Request $request
+ * @return WP_REST_Response
+ */
+function owbn_gateway_oat_registry_link_account( $request ) {
+    if ( ! function_exists( 'owc_oat_link_character_account_here' ) ) {
+        return owbn_gateway_respond( new WP_Error( 'oat_disabled', 'OAT is not enabled on this site.', array( 'status' => 503 ) ) );
+    }
+    $body = (array) $request->get_json_params();
+    return owbn_gateway_respond( owc_oat_link_character_account_here(
+        (int) $request->get_param( 'id' ),
+        isset( $body['user_id'] ) ? (int) $body['user_id'] : 0,
+        ! empty( $body['preview'] )
+    ) );
 }

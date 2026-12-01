@@ -189,6 +189,19 @@ function owbn_gateway_register_oat_routes() {
         ),
     ) );
 
+    // Connect a character to an account from a remote site's Registry, or preview what that would do.
+    register_rest_route( $namespace, '/oat/registry/character/(?P<id>\d+)/link-account', array(
+        'methods'             => WP_REST_Server::CREATABLE,
+        'callback'            => 'owbn_gateway_oat_registry_link_account',
+        'permission_callback' => 'owbn_gateway_oat_authenticate_user',
+        'args'                => array(
+            'id' => array(
+                'required'          => true,
+                'sanitize_callback' => 'absint',
+            ),
+        ),
+    ) );
+
     // Create a character from a remote site's create panel.
     register_rest_route( $namespace, '/oat/registry/character/create', array(
         'methods'             => WP_REST_Server::CREATABLE,

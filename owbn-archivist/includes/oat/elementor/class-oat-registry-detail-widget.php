@@ -297,19 +297,24 @@ class OWC_OAT_Registry_Detail_Widget extends Widget_Base {
 						<select name="status" id="status">
 							<?php if ( 'active' === $char_status ) : ?>
 								<option value="" selected disabled><?php esc_html_e( 'Active — change requires HST', 'owbn-archivist' ); ?></option>
+							<?php elseif ( 'dead' === $char_status ) : ?>
+								<option value="" selected disabled><?php esc_html_e( 'Dead', 'owbn-archivist' ); ?></option>
 							<?php endif; ?>
-							<?php foreach ( array( 'inactive' => __( 'Inactive', 'owbn-archivist' ), 'dead' => __( 'Dead', 'owbn-archivist' ), 'shelved' => __( 'Shelved', 'owbn-archivist' ) ) as $status_value => $status_label ) : ?>
+							<?php foreach ( array( 'inactive' => __( 'Inactive', 'owbn-archivist' ), 'shelved' => __( 'Shelved', 'owbn-archivist' ) ) as $status_value => $status_label ) : ?>
 								<option value="<?php echo esc_attr( $status_value ); ?>"<?php selected( $char_status, $status_value ); ?>><?php echo esc_html( $status_label ); ?></option>
 							<?php endforeach; ?>
 						</select>
-						<p class="description"><?php esc_html_e( 'As its player you can retire this character. To make it active again, ask an HST.', 'owbn-archivist' ); ?></p>
+						<p class="description"><?php esc_html_e( 'As its player you can retire this character. To make it active again or to mark it dead, ask an HST.', 'owbn-archivist' ); ?></p>
 					</td>
 				</tr>
 					<?php
 				else :
-					$field_row( __( 'Status', 'owbn-archivist' ), 'status', $char_status, 'select', array(
-						'active' => __( 'Active', 'owbn-archivist' ), 'inactive' => __( 'Inactive', 'owbn-archivist' ), 'dead' => __( 'Dead', 'owbn-archivist' ), 'shelved' => __( 'Shelved', 'owbn-archivist' ),
-					) );
+					$status_options = array( 'active' => __( 'Active', 'owbn-archivist' ), 'inactive' => __( 'Inactive', 'owbn-archivist' ) );
+					if ( 'dead' === $char_status || owc_oat_can_mark_dead( $character ) ) {
+						$status_options['dead'] = __( 'Dead', 'owbn-archivist' );
+					}
+					$status_options['shelved'] = __( 'Shelved', 'owbn-archivist' );
+					$field_row( __( 'Status', 'owbn-archivist' ), 'status', $char_status, 'select', $status_options );
 				endif;
 				?>
 

@@ -30,6 +30,7 @@ add_action( 'wp_ajax_owc_oat_registry_search', 'owc_oat_ajax_registry_search' );
 add_action( 'wp_ajax_owc_oat_save_registry_columns', 'owc_oat_ajax_save_registry_columns' );
 add_action( 'wp_ajax_owc_oat_claim_search', 'owc_oat_ajax_claim_search' );
 add_action( 'wp_ajax_owc_oat_claim_request', 'owc_oat_ajax_claim_request' );
+add_action( 'wp_ajax_owc_oat_link_account', 'owc_oat_ajax_link_account' );
 add_action( 'wp_ajax_owc_cchub_get_entry', 'owc_cchub_ajax_get_entry' );
 add_action( 'wp_ajax_nopriv_owc_cchub_get_entry', 'owc_cchub_ajax_get_entry' );
 
@@ -869,6 +870,25 @@ function owc_oat_ajax_claim_request() {
 }
 
 /**
+ * AJAX: Connect a character to an account from the Registry, or preview what that would do.
+ *
+ * POST params: character_id, user_id, preview (1 to preview)
+ */
+function owc_oat_ajax_link_account() {
+    check_ajax_referer( 'owc_oat_nonce', 'nonce' );
+
+    $result = owc_oat_link_character_account(
+        isset( $_POST['character_id'] ) ? (int) $_POST['character_id'] : 0,
+        isset( $_POST['user_id'] ) ? (int) $_POST['user_id'] : 0,
+        ! empty( $_POST['preview'] )
+    );
+    if ( is_wp_error( $result ) ) {
+        wp_send_json_error( $result->get_error_message() );
+    }
+    wp_send_json_success( $result );
+}
+
+/**
  * AJAX: Save registry column preferences for current user.
  */
 function owc_oat_ajax_save_registry_columns() {
@@ -884,7 +904,7 @@ function owc_oat_ajax_save_registry_columns() {
     $columns = array_values( array_intersect( $columns, $allowed ) );
 
     // Ensure mandatory columns.
-    foreach ( array( 'character', 'chronicle', 'status' ) as $mandatory ) {
+    foreach ( array( 'character', 'player', 'chronicle', 'status' ) as $mandatory ) {
         if ( ! in_array( $mandatory, $columns, true ) ) {
             $columns[] = $mandatory;
         }

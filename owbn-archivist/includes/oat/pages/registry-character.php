@@ -228,14 +228,18 @@ function owc_oat_handle_grant_actions( $character_id ) {
             }
         }
 
-        // Status-only mode: players may only self-mark inactive/dead/shelved.
-        // `active` requires an HST (full mode). Silently drop other values.
+        // Status-only mode: players may only self-mark inactive or shelved.
         if ( 'status' === $edit_mode && isset( $update['status'] ) ) {
-            $allowed_self_statuses = array( 'inactive', 'dead', 'shelved' );
-            if ( ! in_array( $update['status'], $allowed_self_statuses, true ) ) {
-                add_settings_error( 'owc_oat_registry', 'invalid_self_status', 'Players can only mark their own character as inactive, dead, or shelved. Contact an HST to reactivate.', 'error' );
+            if ( ! in_array( $update['status'], owc_oat_player_self_statuses(), true ) ) {
+                add_settings_error( 'owc_oat_registry', 'invalid_self_status', owc_oat_player_status_refused_message(), 'error' );
                 return 'error';
             }
+        }
+
+        // Dead: only the chronicle's HST, the office's Coordinator for an office NPC, or the Archivist.
+        if ( owc_oat_update_marks_dead( $current_char, $update ) && ! owc_oat_can_mark_dead( $current_char ) ) {
+            add_settings_error( 'owc_oat_registry', 'dead_refused', owc_oat_dead_refused_message(), 'error' );
+            return 'error';
         }
 
         if ( empty( $update ) ) {
@@ -421,10 +425,11 @@ function owc_oat_prepare_player_email_change( $character, $new_email ) {
  * Coordinator grants no longer confer edit access to chronicle-owned characters;
  * coord-level NPCs are owned inherently by the matching coordinator.
  *
- * @param array $character Character row as associative array.
+ * @param array      $character Character row as associative array.
+ * @param array|null $roles     The current user's AccessSchema role paths, when already read; null reads them.
  * @return string 'full' | 'status' | 'none'
  */
-function owc_oat_get_character_edit_mode( $character ) {
+function owc_oat_get_character_edit_mode( $character, $roles = null ) {
     if ( current_user_can( 'manage_options' ) ) {
         return 'full';
     }
@@ -434,12 +439,13 @@ function owc_oat_get_character_edit_mode( $character ) {
         return 'none';
     }
 
-    if ( ! function_exists( 'owc_asc_get_user_roles' ) ) {
-        return 'none';
+    if ( null === $roles ) {
+        if ( ! function_exists( 'owc_asc_get_user_roles' ) ) {
+            return 'none';
+        }
+        $asc_response = owc_asc_get_user_roles( 'oat', $current_user->user_email );
+        $roles = ( ! is_wp_error( $asc_response ) && isset( $asc_response['roles'] ) ) ? $asc_response['roles'] : array();
     }
-
-    $asc_response = owc_asc_get_user_roles( 'oat', $current_user->user_email );
-    $roles = ( ! is_wp_error( $asc_response ) && isset( $asc_response['roles'] ) ) ? $asc_response['roles'] : array();
     if ( ! is_array( $roles ) ) {
         $roles = array();
     }

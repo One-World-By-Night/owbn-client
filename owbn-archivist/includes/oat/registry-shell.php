@@ -26,13 +26,13 @@ function owc_oat_render_registry_shell( $args = array() ) {
 
     $saved_cols = get_user_meta( get_current_user_id(), 'owc_oat_registry_columns', true );
     if ( ! is_array( $saved_cols ) || empty( $saved_cols ) ) {
-        $saved_cols = array( 'character', 'chronicle', 'status' );
+        $saved_cols = array( 'character', 'player', 'chronicle', 'status' );
     }
 
     // Column definitions — all i18n'd.
     $columns = array(
         array( 'key' => 'character',     'dataKey' => 'name',          'label' => __( 'Character', 'owbn-archivist' ),      'mandatory' => true,  'sortType' => 'string' ),
-        array( 'key' => 'player',        'dataKey' => 'player',        'label' => __( 'Player', 'owbn-archivist' ),         'mandatory' => false, 'sortType' => 'string' ),
+        array( 'key' => 'player',        'dataKey' => 'player',        'label' => __( 'Player Name', 'owbn-archivist' ),    'mandatory' => true,  'sortType' => 'string' ),
         array( 'key' => 'chronicle',     'dataKey' => 'chronicle',     'label' => __( 'Chronicle', 'owbn-archivist' ),      'mandatory' => true,  'sortType' => 'string' ),
         array( 'key' => 'type',          'dataKey' => 'type',          'label' => __( 'Type', 'owbn-archivist' ),           'mandatory' => false, 'sortType' => 'string' ),
         array( 'key' => 'pcnpc',         'dataKey' => 'pcnpc',         'label' => __( 'PC/NPC', 'owbn-archivist' ),        'mandatory' => false, 'sortType' => 'string' ),
@@ -50,6 +50,31 @@ function owc_oat_render_registry_shell( $args = array() ) {
         'noResults'  => __( 'No characters found.', 'owbn-archivist' ),
         'required'   => __( 'required', 'owbn-archivist' ),
         'filter'     => __( 'Filter...', 'owbn-archivist' ),
+        'connected'      => __( 'Connected to an account', 'owbn-archivist' ),
+        'notConnected'   => __( 'Not connected to an account', 'owbn-archivist' ),
+        /* translators: %s: character name */
+        'acctTitle'      => __( 'Account for %s', 'owbn-archivist' ),
+        /* translators: %s: account name */
+        'acctCurrent'    => __( 'Connected to %s.', 'owbn-archivist' ),
+        'acctNone'       => __( 'Not connected to an account.', 'owbn-archivist' ),
+        'acctMoveOne'    => __( 'Only this character moves to the account you choose.', 'owbn-archivist' ),
+        /* translators: %s: player email */
+        'acctOtherOne'   => __( '1 other character carries the same Player Email (%s) and is not connected. It is connected to the same account.', 'owbn-archivist' ),
+        /* translators: 1: number of characters, 2: player email */
+        'acctOtherMany'  => __( '%1$d other characters carry the same Player Email (%2$s) and are not connected. They are connected to the same account.', 'owbn-archivist' ),
+        'acctFind'       => __( 'Find an account', 'owbn-archivist' ),
+        'acctFindHint'   => __( 'Name, login or the whole email address', 'owbn-archivist' ),
+        'acctNoMatch'    => __( 'No account matches that.', 'owbn-archivist' ),
+        /* translators: %s: account name */
+        'acctConnectTo'  => __( 'Connect to %s', 'owbn-archivist' ),
+        'acctClose'      => __( 'Close', 'owbn-archivist' ),
+        'acctSaving'     => __( 'Saving...', 'owbn-archivist' ),
+        'acctSame'       => __( 'It is already connected to that account.', 'owbn-archivist' ),
+        /* translators: %s: account name */
+        'acctDoneOne'    => __( 'Connected to %s.', 'owbn-archivist' ),
+        /* translators: 1: number of characters, 2: account name */
+        'acctDoneMany'   => __( '%1$d characters connected to %2$s.', 'owbn-archivist' ),
+        'acctFailed'     => __( 'Something went wrong. Try again in a moment.', 'owbn-archivist' ),
     );
 
     // Enqueue the shared JS.
@@ -86,6 +111,23 @@ function owc_oat_render_registry_shell( $args = array() ) {
     .oat-claim-message { margin: 8px 0 0; }
     .oat-claim-message.oat-claim-error { color: #b32d2e; }
     .oat-claim-message.oat-claim-ok { color: #1a7f37; }
+    .oat-acct { display: inline-block; min-width: 1.2em; margin-right: 6px; font-weight: 700; line-height: 1; }
+    .oat-acct-on { color: #1a7f37; }
+    .oat-acct-off { color: #b32d2e; }
+    button.oat-acct { border: 0; background: none; padding: 2px; cursor: pointer; font-size: inherit; border-radius: 3px; }
+    button.oat-acct:hover, button.oat-acct:focus-visible { outline: 1px solid currentColor; }
+    .oat-acct-dialog { width: min(520px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 20px; border: 1px solid #c3c4c7; border-radius: 6px; background: #fff; color: #1d2327; }
+    .oat-acct-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+    .oat-acct-dialog h3 { margin: 0 0 8px; font-size: 1.1em; }
+    .oat-acct-dialog p { margin: 6px 0; overflow-wrap: anywhere; }
+    .oat-acct-dialog input[type="text"] { width: 100%; box-sizing: border-box; margin-top: 4px; }
+    .oat-acct-results { list-style: none; margin: 8px 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+    .oat-acct-results li { margin: 0; }
+    .oat-acct-results button { display: block; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-bottom: 1px solid #eee; background: none; color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+    .oat-acct-results button:hover, .oat-acct-results button[aria-pressed="true"] { background: #f0f6fc; }
+    .oat-acct-msg.oat-acct-error { color: #b32d2e; }
+    .oat-acct-msg.oat-acct-ok { color: #1a7f37; }
+    .oat-acct-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
     </style>
 
     <div class="oat-registry-widget">
