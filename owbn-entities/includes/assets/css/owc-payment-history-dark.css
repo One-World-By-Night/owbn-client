@@ -1,0 +1,7 @@
+/* Payment History status colours in dark mode: each status takes the dark version of its colour that WP Dark Mode
+   works out (--wp-dark-mode-inline-color), over the theme's color: inherit. The page loads this file with the class
+   wp-dark-mode-ignore, so WP Dark Mode leaves it as written. */
+html.wp-dark-mode-active #owc-payment-history [data-wp-dark-mode-inline-color],
+html[data-wp-dark-mode-active] #owc-payment-history [data-wp-dark-mode-inline-color] {
+  color: var(--wp-dark-mode-inline-color) !important;
+}

@@ -9,6 +9,40 @@
 defined('ABSPATH') || exit;
 
 add_filter('owc_chronicle_detail_bottom', 'owc_render_remote_payment_history', 10, 2);
+add_filter('style_loader_tag', 'owc_payment_history_dark_tag', 10, 2);
+
+/**
+ * Loads the stylesheet that keeps the status colours in dark mode, printed at once when the page head is already out.
+ */
+function owc_enqueue_payment_history_dark_style(): void
+{
+    if (!wp_style_is('owc-payment-history-dark', 'registered')) {
+        $css = defined('OWC_ENTITIES_CSS_URL') ? OWC_ENTITIES_CSS_URL : '';
+        if ('' === $css) {
+            return;
+        }
+        wp_register_style('owc-payment-history-dark', $css . 'owc-payment-history-dark.css', array(), defined('OWC_ENTITIES_VERSION') ? OWC_ENTITIES_VERSION : false);
+    }
+    wp_enqueue_style('owc-payment-history-dark');
+    if (did_action('wp_head')) {
+        wp_print_styles('owc-payment-history-dark');
+    }
+}
+
+/**
+ * Marks the dark-mode stylesheet's link with the class wp-dark-mode-ignore, so WP Dark Mode does not rewrite it.
+ *
+ * @param string $tag    The link tag.
+ * @param string $handle The stylesheet handle.
+ * @return string
+ */
+function owc_payment_history_dark_tag($tag, $handle)
+{
+    if ('owc-payment-history-dark' !== $handle || false !== strpos((string) $tag, 'wp-dark-mode-ignore')) {
+        return $tag;
+    }
+    return preg_replace('/<link /', '<link class="wp-dark-mode-ignore" ', (string) $tag, 1);
+}
 
 /**
  * Appends the chronicles site's Payment History section to a chronicle's detail page.
@@ -31,6 +65,7 @@ function owc_render_remote_payment_history($html, $chronicle): string
     }
 
     owc_enqueue_vote_history_style();
+    owc_enqueue_payment_history_dark_style();
     return $html . wp_kses_post($section);
 }
 
