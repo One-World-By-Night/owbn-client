@@ -8,12 +8,15 @@ Quem pode editar o post no Elementor. Criar uma tag nova exige editor ou adminis
 
 ## Como chegar
 
-Abra o post no Elementor e clique no título dele na página. O **Post Settings** abre à esquerda com **Title**, **Categories** e **Tags** no alto. O botão **Post Settings** na barra superior, a página com uma engrenagem, abre o mesmo painel.
+Abra o post no Elementor e clique no título dele na página. O **Post Settings** abre à esquerda com **Title**, **Categories** e **Tags** no alto. O botão **Post Settings** na barra superior, a página com uma engrenagem, abre o mesmo painel. Numa página ele se chama **Page Settings**.
+
+Os sites dos coordenadores (coords.owbn.net) não mostram o título na página, então não há o que clicar. Use o botão **Title** na barra superior, ao lado do nome da página.
 
 ## A tela
 
 - **O título na página** - clique e digite. Enter, ou clicar em qualquer outro lugar, fica com o título novo; Esc volta o antigo.
 - **Title** - o mesmo título, numa caixa.
+- **Botão Title** (sites dos coordenadores) - na barra superior, ao lado do nome da página. Abre o **Page Settings** com o título selecionado, para você digitar direto por cima. Num post ele diz **Title & Categories**.
 - **Categories** - todas as categorias do site. Uma categoria dentro de outra mostra as duas, como `Vampire › Camarilla`. Escolha quantas precisar; clique no × de uma para tirá-la.
 - **Tags** - todas as tags do site. Digite uma nova e aperte Enter para incluí-la.
 
@@ -26,6 +29,12 @@ Nada é salvo até você clicar em **Publish**.
 1. Abra o post no Elementor.
 2. Clique no título na página, digite o novo e aperte Enter.
 3. Clique em **Publish**.
+
+### Mudar o título de uma página num site de coordenador
+
+1. Abra a página no Elementor.
+2. Clique em **Title** na barra superior, ao lado do nome da página.
+3. Digite o título novo e clique em **Publish**.
 
 ### Pôr um post numa categoria
 
@@ -48,7 +57,7 @@ Nada é salvo até você clicar em **Publish**.
 
 ## Solução de problemas
 
-- **Clicar no título não faz nada.** O tema não o mostra ali, ou o **Hide Title** está ligado. Use **Post Settings** → **Title**.
+- **Clicar no título não faz nada.** O tema não o mostra ali, ou o **Hide Title** está ligado. Use **Post Settings** → **Title**, ou o botão **Title** num site de coordenador.
 - **Não consigo digitar uma tag nova.** Só editores e administradores criam tags. Escolha uma que o site já tem, ou peça ao admin do site para criá-la.
 - **Não aparece a caixa Categories nem Tags.** É uma página, ou sua conta não pode definir categorias neste site.
 - **A mudança não ficou.** Sair do Elementor sem clicar em **Publish** a descarta.

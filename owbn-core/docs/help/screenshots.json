@@ -161,6 +161,24 @@
 					"en": "The Elementor editor with the post's title clicked on the page and outlined for typing, and Post Settings open on the left: Title holds Lantern Bay Winter Court, Categories shows Announcements and Vampire › Camarilla, and Tags shows lantern-bay and winter-court above the hint to type a new tag and press Enter.",
 					"pt_BR": "O editor do Elementor com o título do post clicado na página e contornado para digitar, e o Post Settings aberto à esquerda: Title com Lantern Bay Winter Court, Categories com Announcements e Vampire › Camarilla, e Tags com lantern-bay e winter-court acima da dica para digitar uma tag nova e apertar Enter."
 				}
+			},
+			{
+				"heading": "Rename a page on a coordinator site",
+				"path": "/wp-admin/post.php?post=9001&action=elementor",
+				"account": "archie",
+				"steps": [
+					{
+						"click": "#elementor-editor-wrapper-v2 button.owc-title-button"
+					},
+					{
+						"click": "#elementor-editor-wrapper-v2 button.owc-title-button"
+					}
+				],
+				"crop": "body",
+				"alt": {
+					"en": "The Elementor editor after clicking the Title button in the top bar, beside the page's name Lantern Bay Game Night: Page Settings is open on the left with the Title box selected, ready to type over.",
+					"pt_BR": "O editor do Elementor depois de clicar no botão Title na barra superior, ao lado do nome da página Lantern Bay Game Night: o Page Settings está aberto à esquerda com a caixa Title selecionada, pronta para digitar por cima."
+				}
 			}
 		]
 	}
