@@ -4,7 +4,7 @@ Tags: owbn, vampire, larp, sso, accessschema
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.14.2
+Stable tag: 1.14.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Provides shared functionality across all One World by Night sites:
 == Changelog ==
 
 Releases 1.10.0 to 1.12.7 are in the repository's commit history.
+
+= 1.14.3 =
+* Elementor, on coords.owbn.net: a Title button in the editor's top bar, beside the page's name (Title & Categories on posts). Clicking it opens Post Settings with the Title box selected, ready to type. The coordinator sites hide the theme's title on Elementor pages, so there is no title on the page to click.
 
 = 1.14.2 =
 * Settings, accessSchema: the Role Cache TTL hint gives the real default, 604800 seconds (7 days). It still said 86400 (24 hours), the default before 1.13.6.

@@ -5,7 +5,8 @@
  * Adds Categories and Tags boxes under Title in Elementor's Post Settings panel for any post type that uses them, and
  * lets the editor change the post's title by clicking it on the preview. The category and tag choices are written to
  * the post when Elementor saves it, never on an autosave, and are kept out of Elementor's stored page settings. The boxes
- * open on the post's current categories and tags.
+ * open on the post's current categories and tags. On coords.owbn.net, a labelled Title button in the editor's top bar
+ * opens Post Settings with the Title box selected.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,6 +19,9 @@ class OWC_Elementor_Post_Details {
 	/** Option keys: "c" plus the term ID for a category, "t" plus the term ID for an existing tag. */
 	const CATEGORY_PREFIX = 'c';
 	const TAG_PREFIX      = 't';
+
+	/** Host whose editor shows the Title button in the top bar; the owc_elementor_title_button filter overrides it. */
+	const TITLE_BUTTON_HOST = 'coords.owbn.net';
 
 	/** @var array<int, array<string, mixed>> Category and tag choices taken out of a save, by post ID. */
 	private static $pending = array();
@@ -35,6 +39,7 @@ class OWC_Elementor_Post_Details {
 		add_filter( 'elementor/document/save/data', array( __CLASS__, 'take_terms_from_save' ), 10, 2 );
 		add_action( 'elementor/document/after_save', array( __CLASS__, 'save_terms' ), 10, 1 );
 		add_action( 'elementor/editor/after_enqueue_scripts', array( __CLASS__, 'enqueue_editor_script' ) );
+		add_action( 'elementor/editor/v2/scripts/enqueue', array( __CLASS__, 'enqueue_title_button' ) );
 	}
 
 	/**
@@ -173,6 +178,37 @@ class OWC_Elementor_Post_Details {
 			'owcPostDetails',
 			array(
 				'hint' => __( 'Click to change the title', 'owbn-core' ),
+			)
+		);
+	}
+
+	/**
+	 * The Title button: queued with Elementor's top bar packages, ahead of the script that draws the top bar.
+	 */
+	public static function enqueue_title_button(): void {
+		$on_host = self::TITLE_BUTTON_HOST === wp_parse_url( network_home_url(), PHP_URL_HOST );
+		if ( ! apply_filters( 'owc_elementor_title_button', $on_host ) ) {
+			return;
+		}
+
+		$post = get_post( (int) \Elementor\Plugin::$instance->editor->get_post_id() );
+		if ( ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'owc-elementor-title-button',
+			OWC_CORE_URL . 'assets/js/elementor-title-button.js',
+			array( 'react', 'elementor-v2-ui', 'elementor-v2-editor-app-bar' ),
+			OWC_CORE_VERSION,
+			true
+		);
+		wp_localize_script(
+			'owc-elementor-title-button',
+			'owcTitleButton',
+			array(
+				'label'  => self::taxonomy_for( $post, 'category' ) ? __( 'Title & Categories', 'owbn-core' ) : __( 'Title', 'owbn-core' ),
+				'postId' => (int) $post->ID,
 			)
 		);
 	}
