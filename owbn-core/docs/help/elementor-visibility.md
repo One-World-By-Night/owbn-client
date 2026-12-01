@@ -63,4 +63,5 @@ Open the page in Elementor, select the element, then **Advanced** → **AccessSc
 ## Related
 
 - [accessSchema Settings](settings-accessschema.md)
+- [Title, Categories and Tags in Elementor](elementor-post-details.md)
 - [OWBN Core Troubleshooting](troubleshooting.md)

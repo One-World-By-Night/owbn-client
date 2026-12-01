@@ -7,7 +7,7 @@
 	"accounts": {
 		"archie": "Dana Whitfield, site admin"
 	},
-	"notes": "Captured from the archivist sandbox (~/owbn/_sandboxes/_localwp-oat) after seed-help-shots.php and seed-elementor-visibility-shot.php (Elementor page 9001): made-up people, chronicles and keys. OWBN Core's screens are English-only, so the Portuguese pages reuse these images with Portuguese alt text.",
+	"notes": "Captured from the archivist sandbox (~/owbn/_sandboxes/_localwp-oat) after seed-help-shots.php, seed-elementor-visibility-shot.php (Elementor page 9001) and seed-elementor-post-details-shot.php (Elementor post 9010): made-up people, chronicles and keys. OWBN Core's screens are English-only, so the Portuguese pages reuse these images with Portuguese alt text.",
 	"pages": {
 		"settings-general": [
 			{
@@ -140,6 +140,26 @@
 				"alt": {
 					"en": "Elementor's Edit Container panel on the Advanced tab: the AccessSchema Visibility section is open under Responsive, with Restrict by AccessSchema switched on and Visible to holding chronicle/*/hst and chronicle/lantern/st, above the help text on writing roles.",
 					"pt_BR": "O painel Edit Container do Elementor na aba Advanced: a seção AccessSchema Visibility está aberta abaixo de Responsive, com Restrict by AccessSchema ligado e Visible to com chronicle/*/hst e chronicle/lantern/st, acima do texto de ajuda sobre como escrever os cargos."
+				}
+			}
+		],
+		"elementor-post-details": [
+			{
+				"heading": "The screen",
+				"path": "/wp-admin/post.php?post=9010&action=elementor",
+				"account": "archie",
+				"steps": [
+					{
+						"click": "button[aria-label=\"Post Settings\"]"
+					},
+					{
+						"click": "#elementor-preview-iframe >> internal:control=enter-frame >> .owc-title-editable"
+					}
+				],
+				"crop": "body",
+				"alt": {
+					"en": "The Elementor editor with the post's title clicked on the page and outlined for typing, and Post Settings open on the left: Title holds Lantern Bay Winter Court, Categories shows Announcements and Vampire › Camarilla, and Tags shows lantern-bay and winter-court above the hint to type a new tag and press Enter.",
+					"pt_BR": "O editor do Elementor com o título do post clicado na página e contornado para digitar, e o Post Settings aberto à esquerda: Title com Lantern Bay Winter Court, Categories com Announcements e Vampire › Camarilla, e Tags com lantern-bay e winter-court acima da dica para digitar uma tag nova e apertar Enter."
 				}
 			}
 		]
