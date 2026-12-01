@@ -20,7 +20,7 @@ Anyone signed in. What each tab holds depends on who you are:
 
 ## The screen
 
-- **Display Options** - tick the columns you want: Player, Type, PC/NPC, Entries, My Entries and Last Activity. Character, Chronicle and Status are always shown. Your choice is kept for your account.
+- **Display Options** - tick the columns you want: Type, PC/NPC, Entries, My Entries and Last Activity. Character, Player Name, Chronicle and Status are always shown. Your choice is kept for your account.
 - **The tabs** - My Characters, Chronicles, Coordinators and Decommissioned.
 - **Search characters...** - finds characters by name or chronicle across everything you can see, from two characters on. **Clear** empties the search and every column filter.
 - **Connect a character** - a folded panel under the search. Open it to find a character of yours that is missing from My Characters and have a link emailed to the address on its sheet.
@@ -30,7 +30,7 @@ Anyone signed in. What each tab holds depends on who you are:
   | Column | Shows |
   | --- | --- |
   | Character | The name; click it to open the [Character Record](registry-detail.md) in a new tab |
-  | Player | The player's name on the record |
+  | Player Name | The player's name on the record. A green ✓ in front of it means the character is connected to an account; a red ✗ means it is not. If you can edit the character, click the mark to choose the account |
   | Chronicle | The home chronicle |
   | Type | The creature type |
   | PC/NPC | PC or NPC |
@@ -57,6 +57,18 @@ Anyone signed in. What each tab holds depends on who you are:
 
 1. Open **Display Options**.
 2. Tick or untick the columns.
+
+### Connect a character to a player's account (staff)
+
+You can do this for any character you can edit: as the HST, staff, CM or AST of its chronicle, as the Coordinator of an office for that office's NPCs, or as the Archivist.
+
+1. Open the character's section, or search for it.
+2. Click the ✓ or ✗ in front of the player's name. A window shows the account the character is connected to now.
+3. Type part of the person's name or login, or their whole email address, into **Find an account**, then click the right account.
+4. Click **Connect to** and the person's name.
+
+- A character that was not connected takes along every other unconnected player character with the same Player Email. The window says how many before you click.
+- A character that was already connected moves to the new account alone. The person's other characters stay where they are.
 
 ### Connect a character to your account
 

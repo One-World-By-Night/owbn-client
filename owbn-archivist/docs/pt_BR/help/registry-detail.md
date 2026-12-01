@@ -11,10 +11,12 @@ O que você pode alterar é o mesmo em todos os sites da OWbN, no wp-admin e no 
 | Quem | Pode alterar |
 | --- | --- |
 | Administradores do site; o Arquivista, AHC1, AHC2 e o Coordenador de Web | Todos os campos |
-| O HST, a staff, o CM ou o AST da própria crônica do personagem | Todos os campos, nos PCs e NPCs da crônica |
+| O HST, a staff, o CM ou o AST da própria crônica do personagem | Todos os campos, nos PCs e NPCs da crônica, mas só o HST pode pôr o Status em Dead |
 | Um Coordenador ou Subcoordenador | Todos os campos, nos NPCs do próprio escritório |
-| O jogador vinculado ao personagem | O Status, para aposentá-lo, e o Player Email e o Character Email |
+| O jogador vinculado ao personagem | O Status, para marcá-lo como Inactive ou Shelved, e o Player Email e o Character Email |
 | Qualquer outra pessoa que possa abri-la | Nada; a ficha é só leitura |
+
+Só alguns deles podem marcar **Dead**: o HST da crônica do personagem, um Coordenador ou Subcoordenador nos NPCs do próprio escritório, o Arquivista, o AHC1, o AHC2, o Coordenador de Web e os administradores do site. Ninguém mais vê Dead na lista de Status, a não ser que o personagem já esteja Dead.
 
 ## Como chegar
 
@@ -42,7 +44,7 @@ O Arquivista e cada site da OWbN com o registro (chronicles, council, players) m
 - **Registry Entries** - todos os pedidos aprovados no personagem. Cada um abre com Entry ID, Domain, Form, Approving Authority, Regulation Level, o item, Status e data.
 - **Show All** (Coordenadores) - Registry Entries começa com os itens de R&U que o seu escritório controla; marque Show All para incluir os itens de outros Coordenadores.
 
-Quando só o Status e as duas caixas de email cabem a você, a ficha mostra os outros dados como texto, uma lista de Status com Inactive, Dead e Shelved, uma caixa de Player Email e uma caixa de Character Email.
+Quando só o Status e as duas caixas de email cabem a você, a ficha mostra os outros dados como texto, uma lista de Status com Inactive e Shelved, uma caixa de Player Email e uma caixa de Character Email.
 
 ## Tarefas comuns
 
@@ -67,7 +69,7 @@ Quando só o Status e as duas caixas de email cabem a você, a ficha mostra os o
 ### Aposentar o seu próprio personagem (jogador)
 
 1. Abra o seu personagem em My Characters na página Archivist Registry.
-2. Escolha **Inactive**, **Dead** ou **Shelved** em **Status**.
+2. Escolha **Inactive** ou **Shelved** em **Status**. Para marcar o personagem como morto, fale com o seu HST.
 3. Clique em **Update Character**.
 
 ### Dar ao seu personagem um email de contato próprio (jogador)
@@ -96,7 +98,7 @@ Quando só o Status e as duas caixas de email cabem a você, a ficha mostra os o
 - Só staff, Coordenadores, o Arquivista e administradores do site podem buscar contas; um jogador não vê resultados.
 - Incluir um acesso é permitido a administradores do site, ao Arquivista, aos AHCs, ao Coordenador de Web e ao HST, à staff, ao CM ou ao AST de qualquer crônica. Revogar um é permitido a administradores do site, ao Arquivista, aos AHCs e ao Coordenador de Web.
 - As listas de Creature trazem o que cada Seita pode escolher na criação do personagem. Um clã fora dessa lista é um Sect Defector pelos Character Bylaws, o que precisa da aprovação dos Coordenadores da Seita e do Clã; a ficha deixa você gravar depois que eles aprovarem.
-- Para voltar um personagem aposentado a ativo, o jogador precisa de um HST.
+- Para voltar um personagem aposentado a ativo, ou para marcá-lo como morto, o jogador precisa de um HST.
 - **Cada NPC tem um dono, uma crônica ou um escritório de Coordenador.** Só a staff ou os Coordenadores desse dono, e o Arquivista, podem abrir e editar. Um NPC que tem escritório e crônica ao mesmo tempo segue o tipo dele até o Arquivista decidir a qual pertence. Quando um NPC passa para outro escritório ou para uma crônica, o escritório que ele deixou perde o acesso a ele. Um personagem de jogador nunca pertence a um escritório, diga o que disser os campos dele.
 
 ## Solução de problemas
@@ -105,7 +107,8 @@ Quando só o Status e as duas caixas de email cabem a você, a ficha mostra os o
 - **"You do not have permission to edit this character."** Só o Status e o Player Email cabem a você, ou nada. Veja [Quem pode usar](#quem-pode-usar).
 - **"That address is another member's login email."** Isso vale para o Player Email. Use um endereço que não seja o email de login de um membro, ou peça ao Arquivista para vincular o personagem de outro jeito.
 - **"This character's extra data can't take a Character Email. Ask the Archivist."** O personagem já guarda outros dados de um jeito em que a caixa não consegue acrescentar. O Arquivista resolve.
-- **"Players can only mark their own character as inactive, dead, or shelved. Contact an HST to reactivate."** Escolha Inactive, Dead ou Shelved; um HST é quem volta um personagem a ativo.
+- **"Players can only mark their own character as inactive or shelved. Ask an HST to make it active again or to mark it dead."** Escolha Inactive ou Shelved; um HST é quem volta um personagem a ativo ou o marca como morto.
+- **"Only the chronicle's HST, the office's Coordinator for an office NPC, or the Archivist can mark a character dead."** Fale com o HST do personagem.
 - **"No account matches that."** Ninguém tem uma conta da OWbN com esse nome, login ou endereço de email ainda, ou você digitou só parte de um endereço (digite-o inteiro), ou você é jogador e não pode buscar contas. Deixe o Player Email preenchido: o personagem se vincula sozinho quando a pessoa entrar pela primeira vez.
 - **O personagem não aparece em My Characters do jogador.** A Linked Account dele está vazia ou é de outra pessoa. Vincule-o como acima.
 - **O Type aparece como "(Sect Defector)".** O clã do personagem não está na lista de criação da Seita dele. Isso é esperado depois de uma deserção aprovada.

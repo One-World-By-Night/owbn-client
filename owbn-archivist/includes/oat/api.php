@@ -2520,9 +2520,9 @@ function owc_oat_get_section_characters( $section_key ) {
         $user_id    = get_current_user_id();
         $characters = OAT_Registry::get_section_characters( $user_id, $section_key );
         // Normalize to arrays for consistency with remote mode.
-        return array( 'characters' => array_map( function( $c ) {
+        return array( 'characters' => owc_oat_registry_account_flags( array_map( function( $c ) {
             return (array) $c;
-        }, $characters ) );
+        }, $characters ) ) );
     }
     return owc_oat_request( 'registry/section-characters', array( 'section_key' => $section_key ) );
 }
@@ -2539,7 +2539,7 @@ function owc_oat_registry_search( $q ) {
     if ( owc_oat_is_local() ) {
         $user_id    = get_current_user_id();
         $characters = OAT_Registry::search_characters( $user_id, $q );
-        return array_map( function( $c ) { return (array) $c; }, $characters );
+        return owc_oat_registry_account_flags( array_map( function( $c ) { return (array) $c; }, $characters ) );
     }
     return owc_oat_request( 'registry/search', array( 'q' => $q ) );
 }
@@ -2707,6 +2707,25 @@ function owc_oat_update_character( $character_id, $data ) {
     }
 
     return owc_oat_request( 'registry/character/' . (int) $character_id . '/update', $data );
+}
+
+/**
+ * Connect a character to an archivist account from the Registry, on archivist directly or through the gateway.
+ * See owc_oat_link_character_account_here() for the rule.
+ *
+ * @param int  $character_id Character id.
+ * @param int  $user_id      Archivist account id.
+ * @param bool $preview      True to report what would change without changing anything.
+ * @return array|WP_Error
+ */
+function owc_oat_link_character_account( $character_id, $user_id, $preview = false ) {
+    if ( owc_oat_is_local() ) {
+        return owc_oat_link_character_account_here( (int) $character_id, (int) $user_id, (bool) $preview );
+    }
+    return owc_oat_request( 'registry/character/' . (int) $character_id . '/link-account', array(
+        'user_id' => (int) $user_id,
+        'preview' => $preview ? 1 : 0,
+    ) );
 }
 
 /**

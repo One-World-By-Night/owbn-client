@@ -146,7 +146,9 @@ if ( ( function_exists( 'owc_oat_npc_kind' ) ? owc_oat_npc_kind( $character ) : 
                         <select name="status" id="status">
                             <option value="active" <?php selected( $char_status, 'active' ); ?>>Active</option>
                             <option value="inactive" <?php selected( $char_status, 'inactive' ); ?>>Inactive</option>
+                            <?php if ( 'dead' === $char_status || owc_oat_can_mark_dead( $character ) ) : ?>
                             <option value="dead" <?php selected( $char_status, 'dead' ); ?>>Dead</option>
+                            <?php endif; ?>
                             <option value="shelved" <?php selected( $char_status, 'shelved' ); ?>>Shelved</option>
                         </select>
                     </td>
@@ -171,7 +173,7 @@ if ( ( function_exists( 'owc_oat_npc_kind' ) ? owc_oat_npc_kind( $character ) : 
     <?php elseif ( 'status' === $mode ) : ?>
         <!-- ── Status-Only Edit (PC self-retire) ─────────────────────── -->
         <p class="description">
-            <?php esc_html_e( 'You are linked to this character as its player. You can update its status (retire, mark dead, etc.) but cannot change other fields. To reactivate or edit anything else, contact an HST.', 'owbn-archivist' ); ?>
+            <?php esc_html_e( 'You are linked to this character as its player. You can mark it inactive or shelved but cannot change other fields. To reactivate it, mark it dead or edit anything else, contact an HST.', 'owbn-archivist' ); ?>
         </p>
         <table class="form-table">
             <tr><th>Character Name</th><td><?php echo esc_html( $char_name ); ?></td></tr>
@@ -191,16 +193,16 @@ if ( ( function_exists( 'owc_oat_npc_kind' ) ? owc_oat_npc_kind( $character ) : 
                     <td>
                         <select name="status" id="status">
                             <?php
-                            // Players may only self-mark inactive / dead / shelved.
-                            // Reactivation to 'active' requires an HST (full mode).
+                            // Players may only self-mark inactive / shelved; active and dead need an HST.
                             $self_statuses = array(
                                 'inactive' => __( 'Inactive', 'owbn-archivist' ),
-                                'dead'     => __( 'Dead', 'owbn-archivist' ),
                                 'shelved'  => __( 'Shelved', 'owbn-archivist' ),
                             );
-                            // If the current stored status is 'active', show it as a disabled hint.
+                            // A stored status the player cannot set shows as a disabled hint.
                             if ( 'active' === $char_status ) {
                                 echo '<option value="" selected disabled>' . esc_html__( 'Active — change requires HST', 'owbn-archivist' ) . '</option>';
+                            } elseif ( 'dead' === $char_status ) {
+                                echo '<option value="" selected disabled>' . esc_html__( 'Dead', 'owbn-archivist' ) . '</option>';
                             }
                             foreach ( $self_statuses as $val => $label ) {
                                 echo '<option value="' . esc_attr( $val ) . '"' . selected( $char_status, $val, false ) . '>' . esc_html( $label ) . '</option>';

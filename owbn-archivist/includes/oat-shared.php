@@ -959,3 +959,272 @@ if ( ! function_exists( 'owc_oat_entries_waiting_on' ) ) :
 		return array_values( $entries );
 	}
 endif;
+
+if ( ! function_exists( 'owc_oat_player_self_statuses' ) ) :
+	/**
+	 * The statuses the player who owns a PC may set on it.
+	 *
+	 * @return string[]
+	 */
+	function owc_oat_player_self_statuses() {
+		return array( 'inactive', 'shelved' );
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_player_status_refused_message' ) ) :
+	/**
+	 * Why a player's own status change was refused.
+	 *
+	 * @return string
+	 */
+	function owc_oat_player_status_refused_message() {
+		return __( 'Players can only mark their own character as inactive or shelved. Ask an HST to make it active again or to mark it dead.', 'owbn-archivist' );
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_dead_refused_message' ) ) :
+	/**
+	 * Why setting a character to Dead was refused.
+	 *
+	 * @return string
+	 */
+	function owc_oat_dead_refused_message() {
+		return __( "Only the chronicle's HST, the office's Coordinator for an office NPC, or the Archivist can mark a character dead.", 'owbn-archivist' );
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_update_marks_dead' ) ) :
+	/**
+	 * Whether a change sets a character to Dead that is not Dead already.
+	 *
+	 * @param array|object $character The character as stored.
+	 * @param array        $update    Fields about to be saved.
+	 * @return bool
+	 */
+	function owc_oat_update_marks_dead( $character, array $update ) {
+		if ( ! isset( $update['status'] ) || 'dead' !== strtolower( trim( (string) $update['status'] ) ) ) {
+			return false;
+		}
+		$c = (array) $character;
+		return 'dead' !== strtolower( trim( (string) ( $c['status'] ?? '' ) ) );
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_current_user_asc_roles' ) ) :
+	/**
+	 * The current user's AccessSchema role paths, read once per request.
+	 *
+	 * @return string[]
+	 */
+	function owc_oat_current_user_asc_roles() {
+		static $cache = array();
+		$user = wp_get_current_user();
+		if ( ! $user || ! $user->ID || ! function_exists( 'owc_asc_get_user_roles' ) ) {
+			return array();
+		}
+		if ( ! isset( $cache[ $user->ID ] ) ) {
+			$resp                = owc_asc_get_user_roles( 'oat', $user->user_email );
+			$cache[ $user->ID ] = ( ! is_wp_error( $resp ) && isset( $resp['roles'] ) && is_array( $resp['roles'] ) ) ? $resp['roles'] : array();
+		}
+		return $cache[ $user->ID ];
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_can_mark_dead' ) ) :
+	/**
+	 * Whether the current user may set a character to Dead: site admins, the Archivist, AHCs and Web, the HST of the
+	 * chronicle a PC or chronicle NPC belongs to, and the Coordinator or Sub-Coordinator of an office NPC's office.
+	 * Other chronicle staff and the player do not. On archivist the toolkit's rule decides.
+	 *
+	 * @param array|object $character The character as stored.
+	 * @return bool
+	 */
+	function owc_oat_can_mark_dead( $character ) {
+		if ( class_exists( 'OAT_Authorization' ) && method_exists( 'OAT_Authorization', 'can_mark_dead' ) ) {
+			return OAT_Authorization::can_mark_dead( $character );
+		}
+		if ( current_user_can( 'manage_options' ) ) {
+			return true;
+		}
+		$c         = (array) $character;
+		$is_pc     = 'pc' === strtolower( trim( (string) ( $c['pc_npc'] ?? '' ) ) );
+		$kind      = $is_pc ? 'chronicle' : owc_oat_npc_kind( $c );
+		$chronicle = strtolower( trim( (string) ( $c['chronicle_slug'] ?? '' ) ) );
+		$office    = strtolower( trim( (string) ( $c['npc_coordinator'] ?? '' ) ) );
+		foreach ( owc_oat_current_user_asc_roles() as $role ) {
+			$role = strtolower( trim( (string) $role ) );
+			if ( preg_match( '#^exec/(archivist|ahc1|ahc2|web)/coordinator$#', $role ) ) {
+				return true;
+			}
+			if ( 'chronicle' === $kind && '' !== $chronicle && 'chronicle/' . $chronicle . '/hst' === $role ) {
+				return true;
+			}
+			if ( 'coordinator' === $kind && '' !== $office
+				&& ( 'coordinator/' . $office . '/coordinator' === $role || 'coordinator/' . $office . '/sub-coordinator' === $role )
+			) {
+				return true;
+			}
+		}
+		return false;
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_registry_account_flags' ) ) :
+	/**
+	 * Adds to each registry row: account_linked (connected to an account that exists here), can_link (the current user
+	 * has full edit rights on the character, so may choose its account) and account_name (the connected account's name,
+	 * given only to those who may choose it).
+	 *
+	 * @param array $rows Character rows as arrays.
+	 * @return array
+	 */
+	function owc_oat_registry_account_flags( array $rows ) {
+		global $wpdb;
+		if ( ! $rows ) {
+			return $rows;
+		}
+		if ( ! function_exists( 'owc_oat_get_character_edit_mode' ) ) {
+			require_once __DIR__ . '/oat/pages/registry-character.php';
+		}
+		$ids = array();
+		foreach ( $rows as $row ) {
+			$uid = (int) ( ( (array) $row )['wp_user_id'] ?? 0 );
+			if ( $uid > 0 ) {
+				$ids[ $uid ] = true;
+			}
+		}
+		$names = array();
+		if ( $ids ) {
+			$list = implode( ',', array_map( 'intval', array_keys( $ids ) ) );
+			foreach ( (array) $wpdb->get_results( "SELECT ID, display_name FROM {$wpdb->users} WHERE ID IN ({$list})" ) as $u ) {
+				$names[ (int) $u->ID ] = (string) $u->display_name;
+			}
+		}
+		$roles = owc_oat_current_user_asc_roles();
+		foreach ( $rows as $i => $row ) {
+			$row    = (array) $row;
+			$uid    = (int) ( $row['wp_user_id'] ?? 0 );
+			$linked = $uid > 0 && isset( $names[ $uid ] );
+			$can    = 'full' === owc_oat_get_character_edit_mode( $row, $roles );
+			$row['account_linked'] = $linked;
+			$row['can_link']       = $can;
+			$row['account_name']   = ( $can && $linked ) ? $names[ $uid ] : '';
+			$rows[ $i ]            = $row;
+		}
+		return $rows;
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_unconnected_email_matches' ) ) :
+	/**
+	 * The other PCs that carry this PC's Player Email and are not connected to an account here (none, or one that no
+	 * longer exists). Empty for an NPC or a PC with no Player Email.
+	 *
+	 * @param array|object $character The character as stored.
+	 * @return int[] Character ids.
+	 */
+	function owc_oat_unconnected_email_matches( $character ) {
+		global $wpdb;
+		$c     = (array) $character;
+		$email = strtolower( trim( (string) ( $c['player_email'] ?? '' ) ) );
+		if ( 'pc' !== strtolower( trim( (string) ( $c['pc_npc'] ?? '' ) ) ) || '' === $email ) {
+			return array();
+		}
+		$t = $wpdb->prefix . 'oat_characters';
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
+			"SELECT c.id FROM {$t} c
+			  WHERE c.id <> %d AND LOWER(TRIM(c.pc_npc)) = 'pc' AND LOWER(TRIM(c.player_email)) = %s
+			    AND ( c.wp_user_id IS NULL OR c.wp_user_id = 0
+			          OR NOT EXISTS ( SELECT 1 FROM {$wpdb->users} u WHERE u.ID = c.wp_user_id ) )
+			  ORDER BY c.id",
+			(int) ( $c['id'] ?? 0 ),
+			$email
+		) ) );
+	}
+endif;
+
+if ( ! function_exists( 'owc_oat_link_character_account_here' ) ) :
+	/**
+	 * Connects a character to an account here, or reports what that would do.
+	 *
+	 * A character that is not connected (no account, or one that no longer exists) is connected together with the other
+	 * unconnected PCs that carry the same Player Email (owc_oat_unconnected_email_matches). A connected character moves to
+	 * the new account alone. Only someone with full edit rights on the character may do either. Each link is added to the
+	 * option owc_oat_registry_links (ids only, newest last, 500 kept).
+	 *
+	 * @param int  $character_id Character id.
+	 * @param int  $user_id      Account id here; unused for a preview.
+	 * @param bool $preview      True to report without changing anything.
+	 * @return array|WP_Error Preview: connected, account_name, player_email, others. Link: linked (ids), account_id, account_name.
+	 */
+	function owc_oat_link_character_account_here( $character_id, $user_id, $preview = false ) {
+		if ( ! class_exists( 'OAT_Character' ) ) {
+			return new WP_Error( 'oat_disabled', __( 'The registry is not available.', 'owbn-archivist' ), array( 'status' => 503 ) );
+		}
+		$character = OAT_Character::find( (int) $character_id );
+		if ( ! $character ) {
+			return new WP_Error( 'not_found', __( 'Character not found.', 'owbn-archivist' ), array( 'status' => 404 ) );
+		}
+		if ( ! function_exists( 'owc_oat_get_character_edit_mode' ) ) {
+			require_once __DIR__ . '/oat/pages/registry-character.php';
+		}
+		if ( 'full' !== owc_oat_get_character_edit_mode( (array) $character ) ) {
+			return new WP_Error( 'forbidden', __( "You can't change the account for this character.", 'owbn-archivist' ), array( 'status' => 403 ) );
+		}
+
+		$current_id = (int) $character->wp_user_id;
+		$current    = $current_id > 0 ? get_userdata( $current_id ) : false;
+		$others     = $current ? array() : owc_oat_unconnected_email_matches( $character );
+
+		if ( $preview ) {
+			return array(
+				'connected'    => (bool) $current,
+				'account_name' => $current ? (string) $current->display_name : '',
+				'player_email' => $current ? '' : (string) $character->player_email,
+				'others'       => count( $others ),
+			);
+		}
+
+		$user_id = (int) $user_id;
+		if ( 1 === $user_id ) {
+			return new WP_Error( 'invalid_account', __( "Account #1 is the site's own account. Characters aren't connected to it.", 'owbn-archivist' ), array( 'status' => 400 ) );
+		}
+		$account = $user_id > 1 ? get_userdata( $user_id ) : false;
+		if ( ! $account ) {
+			return new WP_Error( 'invalid_account', __( 'Choose an account from the list.', 'owbn-archivist' ), array( 'status' => 400 ) );
+		}
+		if ( $current && (int) $current->ID === $user_id ) {
+			return array( 'linked' => array(), 'account_id' => $user_id, 'account_name' => (string) $account->display_name );
+		}
+
+		$by     = get_current_user_id();
+		$now    = time();
+		$linked = array();
+		$log    = array();
+		if ( OAT_Character::update( (int) $character->id, array( 'wp_user_id' => $user_id ) ) ) {
+			$linked[] = (int) $character->id;
+			$log[]    = array( 'at' => $now, 'character_id' => (int) $character->id, 'user_id' => $user_id, 'from' => $current_id, 'by' => $by );
+		}
+		$email = strtolower( trim( (string) $character->player_email ) );
+		foreach ( $others as $other_id ) {
+			$other = OAT_Character::find( $other_id );
+			if ( ! $other || strtolower( trim( (string) $other->player_email ) ) !== $email ) {
+				continue;
+			}
+			$other_uid = (int) $other->wp_user_id;
+			if ( $other_uid > 0 && get_userdata( $other_uid ) ) {
+				continue;
+			}
+			if ( OAT_Character::update( $other_id, array( 'wp_user_id' => $user_id ) ) ) {
+				$linked[] = $other_id;
+				$log[]    = array( 'at' => $now, 'character_id' => $other_id, 'user_id' => $user_id, 'from' => $other_uid, 'by' => $by );
+			}
+		}
+		if ( $log ) {
+			$all = array_merge( (array) get_option( 'owc_oat_registry_links', array() ), $log );
+			update_option( 'owc_oat_registry_links', array_slice( $all, -500 ), false );
+		}
+
+		return array( 'linked' => $linked, 'account_id' => $user_id, 'account_name' => (string) $account->display_name );
+	}
+endif;

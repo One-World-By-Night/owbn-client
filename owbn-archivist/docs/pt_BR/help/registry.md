@@ -20,7 +20,7 @@ Qualquer pessoa com login. O que cada aba traz depende de quem você é:
 
 ## A tela
 
-- **Display Options** - marque as colunas que você quer: Player, Type, PC/NPC, Entries, My Entries e Last Activity. Character, Chronicle e Status aparecem sempre. A sua escolha fica guardada na sua conta.
+- **Display Options** - marque as colunas que você quer: Type, PC/NPC, Entries, My Entries e Last Activity. Character, Player Name, Chronicle e Status aparecem sempre. A sua escolha fica guardada na sua conta.
 - **As abas** - My Characters, Chronicles, Coordinators e Decommissioned.
 - **Search characters...** - encontra personagens pelo nome ou pela crônica em tudo o que você pode ver, a partir de dois caracteres. **Clear** limpa a busca e todos os filtros de coluna.
 - **Connect a character** - um painel recolhido abaixo da busca. Abra-o para achar um personagem seu que não está em My Characters e pedir que um link seja enviado ao email que consta na ficha dele.
@@ -30,7 +30,7 @@ Qualquer pessoa com login. O que cada aba traz depende de quem você é:
   | Coluna | Mostra |
   | --- | --- |
   | Character | O nome; clique para abrir a [Ficha do Personagem](registry-detail.md) em outra aba |
-  | Player | O nome do jogador na ficha |
+  | Player Name | O nome do jogador na ficha. Um ✓ verde antes dele quer dizer que o personagem está conectado a uma conta; um ✗ vermelho, que não está. Se você pode editar o personagem, clique na marca para escolher a conta |
   | Chronicle | A crônica de origem |
   | Type | O tipo de criatura |
   | PC/NPC | PC ou NPC |
@@ -57,6 +57,18 @@ Qualquer pessoa com login. O que cada aba traz depende de quem você é:
 
 1. Abra **Display Options**.
 2. Marque ou desmarque as colunas.
+
+### Conectar um personagem à conta de um jogador (staff)
+
+Você pode fazer isto em qualquer personagem que pode editar: como HST, staff, CM ou AST da crônica dele, como Coordenador de um escritório para os NPCs desse escritório, ou como Arquivista.
+
+1. Abra a seção do personagem ou procure por ele.
+2. Clique no ✓ ou no ✗ antes do nome do jogador. Uma janela mostra a conta à qual o personagem está conectado agora.
+3. Digite parte do nome ou do login da pessoa, ou o email inteiro, em **Find an account**, e clique na conta certa.
+4. Clique em **Connect to** e no nome da pessoa.
+
+- Um personagem que não estava conectado leva junto todos os outros personagens de jogador não conectados com o mesmo Player Email. A janela diz quantos antes de você clicar.
+- Um personagem que já estava conectado vai sozinho para a nova conta. Os outros personagens da pessoa ficam onde estão.
 
 ### Conectar um personagem à sua conta
 

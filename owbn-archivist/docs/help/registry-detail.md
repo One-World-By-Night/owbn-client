@@ -11,10 +11,12 @@ What you can change is the same on every OWbN site, in wp-admin and on the front
 | Who | Can change |
 | --- | --- |
 | Site admins; the Archivist, AHC1, AHC2 and the Web Coordinator | Every field |
-| The HST, staff, CM or AST of the character's own chronicle | Every field, on the chronicle's PCs and NPCs |
+| The HST, staff, CM or AST of the character's own chronicle | Every field, on the chronicle's PCs and NPCs, except that only the HST can set Status to Dead |
 | A Coordinator or Sub-Coordinator | Every field, on their own office's NPCs |
-| The character's linked player | Status, to retire it, and the Player Email and Character Email |
+| The character's linked player | Status, to mark it Inactive or Shelved, and the Player Email and Character Email |
 | Anyone else who can open it | Nothing; the record is read-only |
+
+Only some of them can set **Dead**: the HST of the character's chronicle, a Coordinator or Sub-Coordinator on their own office's NPCs, the Archivist, AHC1, AHC2, the Web Coordinator and site admins. Nobody else sees Dead in the Status list, unless the character is Dead already.
 
 ## How to get there
 
@@ -42,7 +44,7 @@ Archivist and each OWbN site with the registry (chronicles, council, players) sh
 - **Registry Entries** - every approved request on the character. Each opens to its Entry ID, Domain, Form, Approving Authority, Regulation Level, the item, Status and date.
 - **Show All** (Coordinators) - Registry Entries starts with the R&U items your office owns; tick Show All to include items other Coordinators own.
 
-When only Status and the two email boxes are yours to change, the record shows its other details as text, a Status list of Inactive, Dead and Shelved, a Player Email box and a Character Email box.
+When only Status and the two email boxes are yours to change, the record shows its other details as text, a Status list of Inactive and Shelved, a Player Email box and a Character Email box.
 
 ## Common tasks
 
@@ -67,7 +69,7 @@ When only Status and the two email boxes are yours to change, the record shows i
 ### Retire your own character (player)
 
 1. Open your character from My Characters on the Archivist Registry page.
-2. Pick **Inactive**, **Dead** or **Shelved** in **Status**.
+2. Pick **Inactive** or **Shelved** in **Status**. To mark your character dead, ask your HST.
 3. Click **Update Character**.
 
 ### Give your character its own contact email (player)
@@ -96,7 +98,7 @@ When only Status and the two email boxes are yours to change, the record shows i
 - Only staff, Coordinators, the Archivist and site admins can search accounts; a player sees no matches.
 - Adding a grant is open to site admins, the Archivist, the AHCs, the Web Coordinator and any chronicle's HST, staff, CM or AST. Revoking one is open to site admins, the Archivist, the AHCs and the Web Coordinator.
 - The Creature lists list what each Sect may take at character creation. A clan off that list is a Sect Defector under the Character Bylaws, which needs the Sect and Clan Coordinators' approval; the record lets you save it once they have.
-- To make a retired character active again, a player needs an HST.
+- To make a retired character active again, or to mark one dead, a player needs an HST.
 - **Each NPC has one owner, a chronicle or a Coordinator office.** Only that owner's staff or Coordinators, and the Archivist, can open and edit it. An NPC that carries both an office and a chronicle follows its type until the Archivist settles which one it belongs to. When an NPC moves to another office or to a chronicle, the office it left loses its access to it. A player character never belongs to an office, whatever its fields say.
 
 ## Troubleshooting
@@ -105,7 +107,8 @@ When only Status and the two email boxes are yours to change, the record shows i
 - **"You do not have permission to edit this character."** Only Status and Player Email are yours to change, or nothing is. See [Who can use this](#who-can-use-this).
 - **"That address is another member's login email."** That is for Player Email. Use an address that isn't a member's login email, or ask the Archivist to link the character differently.
 - **"This character's extra data can't take a Character Email. Ask the Archivist."** The character already holds other data in a form the box can't add to. The Archivist sets it.
-- **"Players can only mark their own character as inactive, dead, or shelved. Contact an HST to reactivate."** Pick Inactive, Dead or Shelved; an HST makes a character active again.
+- **"Players can only mark their own character as inactive or shelved. Ask an HST to make it active again or to mark it dead."** Pick Inactive or Shelved; an HST makes a character active again or marks it dead.
+- **"Only the chronicle's HST, the office's Coordinator for an office NPC, or the Archivist can mark a character dead."** Ask the character's HST.
 - **"No account matches that."** Nobody has an OWbN account with that name, login or email address yet, or you typed only part of an address (type all of it), or you are a player and can't search accounts. Leave Player Email filled in: the character links itself when they first sign in.
 - **The character isn't under the player's My Characters.** Its Linked Account is empty or someone else's. Link it as above.
 - **The Type reads "(Sect Defector)".** The character's clan isn't on its Sect's creation list. That's expected after an approved defection.
