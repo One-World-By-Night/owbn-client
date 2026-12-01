@@ -53,6 +53,9 @@ if ( file_exists( __DIR__ . '/elementor/widgets-loader.php' ) ) {
 // ── AccessSchema visibility on Elementor elements ─────────────────────────
 require_once __DIR__ . '/elementor/asc-visibility.php';
 
+// ── Title, categories and tags in the Elementor editor ────────────────────
+require_once __DIR__ . '/elementor/post-details.php';
+
 // ── Workspace links (option storage + render helper) ──────────────────────
 require_once __DIR__ . '/workspace/options.php';
 require_once __DIR__ . '/workspace/render.php';

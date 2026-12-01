@@ -4,7 +4,7 @@ Tags: owbn, vampire, larp, sso, accessschema
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.14.0
+Stable tag: 1.14.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Provides shared functionality across all One World by Night sites:
 == Changelog ==
 
 Releases 1.10.0 to 1.12.7 are in the repository's commit history.
+
+= 1.14.1 =
+* Elementor: Post Settings has Categories and Tags boxes right under Title, for any post type that uses them. Pick from the site's categories (each shows its parents) and tags, or type a new tag and press Enter if you may add tags. The choices are saved to the post when you click Update or Publish, and the boxes always open on the post's current categories and tags. On posts and pages, click the title on the page in the editor to change it in place: Post Settings opens beside it, Enter or clicking away sets it, Escape puts the old one back, and Update saves it.
 
 = 1.14.0 =
 * Elementor: every widget, container, section and column has an AccessSchema Visibility section on its Advanced tab. Switch on Restrict by AccessSchema and list the roles that may see it, one per line: `chronicle/*/hst` is the HST of any chronicle, `coordinator/**` is anyone with a coordinator role. Everyone else, signed-out visitors included, gets nothing: the element is left out of the page, not hidden with CSS. Roles are read from what the site already holds, so a page view never calls the role server. Restricted elements always render fresh under Elementor's element cache, and their text stays out of the plain-text copy Elementor saves for search.

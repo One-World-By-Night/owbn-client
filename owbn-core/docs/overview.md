@@ -22,6 +22,7 @@ OWBN Core runs on every OWbN website and joins them up: chronicles, coordinators
 - Setting up a site: [General Settings](help/settings-general.md), then [Chronicles, Coordinators, Territories and Vote History](help/settings-data.md).
 - Roles: [accessSchema Settings](help/settings-accessschema.md).
 - Showing part of a page only to some roles: [AccessSchema Visibility in Elementor](help/elementor-visibility.md).
+- Renaming a post, or setting its categories and tags, in Elementor: [Title, Categories and Tags in Elementor](help/elementor-post-details.md).
 - Something isn't working: [OWBN Core Troubleshooting](help/troubleshooting.md).
 
 ## Getting help on a screen

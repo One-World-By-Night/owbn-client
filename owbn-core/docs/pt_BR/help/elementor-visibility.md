@@ -63,4 +63,5 @@ Abra a página no Elementor, selecione o elemento e vá em **Advanced** → **Ac
 ## Relacionados
 
 - [Configurações do accessSchema](settings-accessschema.md)
+- [Título, categorias e tags no Elementor](elementor-post-details.md)
 - [Solução de problemas do OWBN Core](troubleshooting.md)
