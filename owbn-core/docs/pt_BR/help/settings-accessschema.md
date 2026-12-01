@@ -16,7 +16,7 @@ wp-admin → **OWBN Core** → **Settings** → **accessSchema**.
   - **Local — accessSchema server plugin is installed on this site** - só o site que roda o servidor de cargos.
   - **Remote — Connect to a remote accessSchema server** - todos os outros sites.
 - **Server URL** e **API Key** - o servidor de cargos e a chave dele. A chave aparece como pontos e os quatro últimos caracteres; clique nela para digitar uma nova.
-- **Role Cache TTL (seconds)** - por quanto tempo os cargos de um membro são guardados antes de serem consultados de novo. `0` é sem cache; o padrão é 3600 (uma hora).
+- **Role Cache TTL (seconds)** - por quanto tempo os cargos de um membro são guardados antes de serem consultados de novo. `0` é sem cache; o padrão é 604800 (7 dias).
 - **Status** - de quantos membros os cargos estão em cache, e quais plugins usam a consulta de cargos (**Registered Clients**).
 - **Search Data** - digite para procurar nos cargos que este site tem em cache.
 
@@ -32,16 +32,17 @@ wp-admin → **OWBN Core** → **Settings** → **accessSchema**.
 ## Bom saber
 
 - Os cargos mudam no servidor de cargos, nunca aqui. Este site só guarda uma cópia por **Role Cache TTL** segundos.
-- Os cargos de um membro são consultados quando ele precisa deles pela primeira vez, então um cargo novo aparece dentro do tempo de cache ou depois de **Refresh Roles**.
+- Uma mudança de cargo no servidor de cargos chega a este site em cerca de 15 minutos, ou na hora depois de **Refresh Roles**.
 - O servidor de cargos responde cerca de 60 consultas por minuto por site. Atualize os membros aos poucos, nunca todos de uma vez.
 
 ## Solução de problemas
 
-- **O cargo novo de alguém ainda não funciona.** Clique em **Refresh Roles** no perfil da pessoa, ou espere o **Role Cache TTL**.
+- **O cargo novo de alguém ainda não funciona.** Clique em **Refresh Roles** no perfil da pessoa, ou espere cerca de 15 minutos.
 - **Os cargos de ninguém carregam.** Confira **Server URL** e **API Key** contra as configurações do servidor de cargos.
 
 ## Relacionados
 
 - [Users](users.md)
+- [Visibilidade por cargo no Elementor](elementor-visibility.md)
 - [Configurações Gerais](settings-general.md)
 - [Solução de problemas do OWBN Core](troubleshooting.md)
