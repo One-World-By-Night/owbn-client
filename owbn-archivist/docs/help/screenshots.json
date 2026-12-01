@@ -11,7 +11,7 @@
 		"loren": "Sam Okafor, a player",
 		"visitor": "not signed in"
 	},
-	"notes": "Captured from the archivist sandbox (~/owbn/_localwp-oat) after seed-help-shots.php; the ids in paths are that seed's. OAT screens are English-only, so the Portuguese pages reuse these images with Portuguese alt text.",
+	"notes": "Captured from the archivist sandbox (~/owbn/_sandboxes/_localwp-oat) after seed-help-shots.php; the ids in paths are that seed's. OAT screens are English-only, so the Portuguese pages reuse these images with Portuguese alt text.",
 	"pages": {
 		"dashboard": [
 			{
@@ -127,8 +127,29 @@
 					}
 				],
 				"alt": {
-					"en": "The Archivist Registry for an HST on the Chronicles tab, with Lantern Bay open: six characters with their chronicle and status, and Display Options for more columns.",
-					"pt_BR": "O Archivist Registry de um HST na aba Chronicles, com Lantern Bay aberta: seis personagens com a crônica e o status, e Display Options para mais colunas."
+					"en": "The Archivist Registry for an HST on the Chronicles tab, with Lantern Bay open: six characters with their player's name, a green check or a red cross for whether each is connected to an account, chronicle and status, and Display Options for more columns.",
+					"pt_BR": "O Archivist Registry de um HST na aba Chronicles, com Lantern Bay aberta: seis personagens com o nome do jogador, um visto verde ou um X vermelho conforme cada um está conectado a uma conta, a crônica e o status, e Display Options para mais colunas."
+				}
+			},
+			{
+				"heading": "Connect a character to a player's account (staff)",
+				"path": "/oat-registry/",
+				"account": "josh",
+				"steps": [
+					{
+						"click": ".oat-registry-tab[data-scope=\"chronicles\"]"
+					},
+					{
+						"click": ".oat-registry-section-header"
+					},
+					{
+						"click": "tr.oat-registry-row[data-name=\"theo marsh\"] button.oat-acct"
+					}
+				],
+				"crop": "dialog.oat-acct-dialog[open]",
+				"alt": {
+					"en": "The account window for Theo Marsh, opened from the red cross before his player's name: he is not connected to an account, and a box finds one.",
+					"pt_BR": "A janela de conta de Theo Marsh, aberta pelo X vermelho antes do nome do jogador: ele não está conectado a uma conta, e uma caixa encontra uma."
 				}
 			}
 		],
