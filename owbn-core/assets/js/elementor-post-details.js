@@ -1,10 +1,11 @@
 /**
  * OWBN Core — post details in the Elementor editor.
  *
- * The title the theme shows on the preview (Elementor's page title selector) is editable in place on posts and pages.
- * Clicking it opens Post Settings; Enter or clicking away sets the document's Title, Escape puts the old text back,
- * and Update saves it with the post. Titles inside Elementor content (a Post Title widget, a theme template) are left
- * to Elementor. A tag typed into the Tags box is added to that box's options.
+ * The title the theme shows on the preview is editable in place on posts and pages: whatever Elementor's page title
+ * selector matches, plus the first h1 in the header of the post's own <article id="post-N">. Clicking it opens Post
+ * Settings; Enter or clicking away sets the document's Title, Escape puts the old text back, and Update saves it with
+ * the post. A Title changed in Post Settings shows on that title too. Titles inside Elementor content (a Post Title
+ * widget, a theme template) are left to Elementor. A tag typed into the Tags box is added to that box's options.
  */
 ( function ( $ ) {
 	'use strict';
@@ -31,7 +32,11 @@
 	}
 
 	function titleSelector() {
-		return ( window.elementor && window.elementor.config && window.elementor.config.page_title_selector ) || '';
+		var selector = ( window.elementor && window.elementor.config && window.elementor.config.page_title_selector ) || '';
+		var current = window.elementor.documents.getCurrent();
+		var id = parseInt( current && current.id, 10 );
+		var article = id > 0 ? '#post-' + id + ' > header h1, #post-' + id + ' > .entry-header h1' : '';
+		return [ selector, article ].filter( Boolean ).join( ', ' );
 	}
 
 	function normalise( text ) {
@@ -205,6 +210,32 @@
 		} );
 	}
 
+	/** Shows the document's Title on every editable title that isn't being typed in. */
+	function showTitle( settings ) {
+		var frame = window.elementor.$preview && window.elementor.$preview[ 0 ];
+		var doc = frame && frame.contentDocument;
+		var text = settings.get( 'post_title' );
+		if ( ! doc || ! text ) {
+			return;
+		}
+		Array.prototype.forEach.call( doc.querySelectorAll( '.' + EDITABLE_CLASS ), function ( title ) {
+			if ( doc.activeElement !== title && title.textContent !== text ) {
+				title.textContent = text;
+			}
+		} );
+	}
+
+	function watchTitle( container ) {
+		var settings = container.settings;
+		if ( settings.owcTitleWatched ) {
+			return;
+		}
+		settings.owcTitleWatched = true;
+		settings.on( 'change:post_title', function () {
+			showTitle( settings );
+		} );
+	}
+
 	function watchTags( container ) {
 		var settings = container.settings;
 		if ( settings.owcTagsWatched || ! settings.controls || ! settings.controls[ TAGS_KEY ] ) {
@@ -238,6 +269,7 @@
 			return;
 		}
 		watchTags( container );
+		watchTitle( container );
 		if ( ! doc ) {
 			return;
 		}
