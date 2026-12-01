@@ -334,7 +334,7 @@ class OWC_OAT_Entry_Widget extends Widget_Base
 		$batch             = isset( $bundle['batch'] ) && is_array( $bundle['batch'] ) ? $bundle['batch'] : null;
 
 		// Hydrate meta from entry-level fields so form rendering finds them.
-		$meta = $this->hydrate_meta_from_entry( $meta, $entry, $rules );
+		$meta = owc_oat_hydrate_meta_from_entry( $meta, $entry, $rules );
 
 		// Fetch form fields for read-only rendering.
 		// Prefer form_slug (specific form) over domain (merges all forms).
@@ -400,101 +400,6 @@ class OWC_OAT_Entry_Widget extends Widget_Base
 	}
 
 	// ── Private Render Helpers ────────────────────────────────────────────────
-
-	/**
-	 * Hydrate meta array with data from entry-level fields and related records.
-	 *
-	 * Migrated entries store character_id and chronicle_slug on the entry row,
-	 * not in meta. This bridges the gap so form field rendering finds the data.
-	 *
-	 * @param array $meta  Entry meta key/value map.
-	 * @param array $entry Entry data.
-	 * @param array $rules Linked regulation rules.
-	 * @return array Augmented meta.
-	 */
-	private function hydrate_meta_from_entry( $meta, $entry, $rules )
-	{
-		// Chronicle slug — entry row → meta.
-		if ( empty( $meta['chronicle_slug'] ) && ! empty( $entry['chronicle_slug'] ) ) {
-			$meta['chronicle_slug'] = $entry['chronicle_slug'];
-		}
-
-		// Character name — resolve from character_id if not already in meta.
-		if ( empty( $meta['character_name'] ) && ! empty( $entry['character_id'] ) ) {
-			$char_id = (int) $entry['character_id'];
-			if ( $char_id > 0 && class_exists( 'OAT_Character' ) ) {
-				$char = OAT_Character::find( $char_id );
-				if ( $char ) {
-					$meta['character_name'] = $char->character_name;
-					// Store character_id for linking.
-					$meta['_hydrated_character_id'] = $char_id;
-				}
-			} elseif ( $char_id > 0 && function_exists( 'owc_oat_get_character_registry' ) ) {
-				$char_data = owc_oat_get_character_registry( $char_id );
-				if ( ! is_wp_error( $char_data ) && ! empty( $char_data['character'] ) ) {
-					$c = $char_data['character'];
-					$meta['character_name'] = is_array( $c ) ? ( $c['character_name'] ?? '' ) : ( $c->character_name ?? '' );
-					$meta['_hydrated_character_id'] = $char_id;
-				}
-			}
-		}
-
-		// Character status — resolve from character record.
-		if ( empty( $meta['ru_sub_status'] ) && ! empty( $entry['character_id'] ) ) {
-			$char_id = (int) $entry['character_id'];
-			if ( $char_id > 0 && class_exists( 'OAT_Character' ) ) {
-				$char = isset( $char ) ? $char : OAT_Character::find( $char_id );
-				if ( $char && ! empty( $char->status ) ) {
-					$meta['ru_sub_status'] = $char->status;
-				}
-			}
-		}
-
-		// Regulation rules — form field expects JSON array of rule IDs.
-		if ( empty( $meta['regulation_rules'] ) && ! empty( $rules ) ) {
-			$rule_ids = array();
-			foreach ( $rules as $r ) {
-				$rid = is_array( $r ) ? ( $r['rule_id'] ?? $r['id'] ?? 0 ) : ( $r->rule_id ?? $r->id ?? 0 );
-				if ( $rid ) {
-					$rule_ids[] = (int) $rid;
-				}
-			}
-			if ( $rule_ids ) {
-				$meta['regulation_rules'] = wp_json_encode( $rule_ids );
-			}
-		}
-
-		// Coordinator display — derive from linked rules.
-		if ( empty( $meta['coordinator_display'] ) && ! empty( $rules ) ) {
-			$coordinators = array();
-			foreach ( $rules as $r ) {
-				$coord = is_array( $r ) ? ( $r['controlling_coordinator'] ?? $r['coordinator'] ?? '' ) : ( $r->controlling_coordinator ?? $r->coordinator ?? '' );
-				if ( $coord && ! in_array( $coord, $coordinators, true ) ) {
-					$coordinators[] = $coord;
-				}
-			}
-			if ( $coordinators ) {
-				$meta['coordinator_display'] = implode( ', ', $coordinators );
-			}
-		}
-
-		// Coordinator genre from entry row.
-		if ( empty( $meta['coordinator_display'] ) && ! empty( $entry['coordinator_genre'] ) ) {
-			$meta['coordinator_display'] = ucfirst( $entry['coordinator_genre'] );
-		}
-
-		// Title fallback from item_description (migrated R&U entries).
-		if ( empty( $meta['title'] ) && ! empty( $meta['item_description'] ) ) {
-			$meta['title'] = $meta['item_description'];
-		}
-
-		// R&U status — normalize to human-readable.
-		if ( ! empty( $meta['ru_status'] ) ) {
-			$meta['ru_status'] = ucfirst( $meta['ru_status'] );
-		}
-
-		return $meta;
-	}
 
 	/**
 	 * Render a banner when changes have been requested.
@@ -923,41 +828,6 @@ class OWC_OAT_Entry_Widget extends Widget_Base
 	{
 		ob_start();
 		if ( ! empty( $meta ) || '' !== $grid ) :
-
-		// Keys to suppress from extra meta display.
-		$hidden_keys = array(
-			'title', 'description', 'drupal_ru_id', 'drupal_subtype_id',
-			'drupal_cc_id', '_oat_record_snapshot', 'action_type',
-			'regulation_level', 'requires_coord', 'character_id',
-		);
-
-		// Friendly labels for meta keys shown in the extra table.
-		$label_map = array(
-			'item_description' => 'Item Description',
-			'ru_status'        => 'R&U Status',
-			'regulation_level' => 'Regulation Level',
-			'action_type'      => 'Action Type',
-			'content_name'     => 'Content Name',
-			'content_type'     => 'Content Type',
-			'xp_cost'          => 'XP Cost',
-			'blood_magic_category' => 'Blood Magic Category',
-			'met_rules'        => 'MET Mechanics',
-			'archival_date'    => 'Archival Date',
-			'source_hst'       => 'Source HST',
-			'new_or_existing'  => 'New or Existing',
-			'pc_npc'           => 'Character Type',
-		);
-
-		// How a stored value reads: a character's type as PC or NPC; everything else as it is.
-		$show = function ( $key, $value ) {
-			if ( is_array( $value ) ) {
-				return implode( ', ', $value );
-			}
-			if ( 'pc_npc' === $key && in_array( strtolower( trim( (string) $value ) ), array( 'pc', 'npc' ), true ) ) {
-				return strtoupper( trim( (string) $value ) );
-			}
-			return $value;
-		};
 		?>
 		<div class="oat-entry-section">
 			<div class="oat-entry-section-header"><?php esc_html_e( 'Details', 'owbn-archivist' ); ?></div>
@@ -967,46 +837,9 @@ class OWC_OAT_Entry_Widget extends Widget_Base
 				<div class="oat-frontend-form">
 					<?php owc_oat_render_fields_readonly( $domain_fields, $meta ); ?>
 				</div>
-				<?php
-				// Show extra meta not covered by form fields.
-				$form_keys = array();
-				foreach ( $domain_fields as $f ) {
-					if ( isset( $f['key'] ) ) { $form_keys[] = $f['key']; }
-				}
-				$extra = array();
-				foreach ( $meta as $key => $value ) {
-					if ( in_array( $key, $form_keys, true ) ) { continue; }
-					if ( in_array( $key, $hidden_keys, true ) ) { continue; }
-					if ( strpos( $key, '_oat_' ) === 0 ) { continue; }
-					if ( '' === $value || null === $value ) { continue; }
-					$extra[ $key ] = $value;
-				}
-				if ( ! empty( $extra ) ) : ?>
-					<div class="oat-fields-readonly">
-						<?php foreach ( $extra as $key => $value ) :
-							$lbl = isset( $label_map[ $key ] ) ? $label_map[ $key ] : ucwords( str_replace( '_', ' ', $key ) );
-						?>
-							<div class="oat-ro-field">
-								<div class="oat-ro-label"><?php echo esc_html( $lbl ); ?></div>
-								<div class="oat-ro-value"><?php echo esc_html( $show( $key, $value ) ); ?></div>
-							</div>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
+				<?php owc_oat_render_extra_meta( $meta, $domain_fields ); ?>
 			<?php else : ?>
-				<div class="oat-fields-readonly">
-						<?php foreach ( $meta as $key => $value ) :
-							if ( in_array( $key, $hidden_keys, true ) ) { continue; }
-							if ( strpos( $key, '_oat_' ) === 0 ) { continue; }
-							if ( '' === $value || null === $value ) { continue; }
-							$lbl = isset( $label_map[ $key ] ) ? $label_map[ $key ] : ucwords( str_replace( '_', ' ', $key ) );
-						?>
-							<div class="oat-ro-field">
-								<div class="oat-ro-label"><?php echo esc_html( $lbl ); ?></div>
-								<div class="oat-ro-value"><?php echo esc_html( $show( $key, $value ) ); ?></div>
-							</div>
-						<?php endforeach; ?>
-				</div>
+				<?php owc_oat_render_extra_meta( $meta ); ?>
 			<?php endif; ?>
 		</div>
 		<?php

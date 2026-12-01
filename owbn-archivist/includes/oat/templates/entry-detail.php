@@ -5,6 +5,7 @@
  * Variables available (all arrays from api.php):
  *   $entry             array  Entry record.
  *   $meta              array  Key => value meta.
+ *   $details_meta      array  Meta with entry-level values added, for the Details section.
  *   $assignees         array  Assignee records.
  *   $timeline          array  Timeline events.
  *   $changes_note      array|null  The latest send-back note while the request is back at Submission.
@@ -110,22 +111,13 @@ function owc_oat_user_name( $uid, $map ) {
     </div>
 
     <!-- Meta Summary -->
-    <?php if ( ! empty( $meta ) ) : ?>
+    <?php $details_meta = isset( $details_meta ) ? $details_meta : $meta; ?>
+    <?php if ( ! empty( $details_meta ) ) : ?>
         <h2>Details</h2>
         <?php if ( ! empty( $domain_fields ) ) : ?>
-            <?php owc_oat_render_fields_readonly( $domain_fields, $meta ); ?>
-        <?php else : ?>
-            <table class="widefat fixed striped">
-                <tbody>
-                    <?php foreach ( $meta as $key => $value ) : ?>
-                        <tr>
-                            <th style="width:200px"><?php echo esc_html( ucfirst( str_replace( '_', ' ', $key ) ) ); ?></th>
-                            <td><?php echo esc_html( $value ); ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+            <?php owc_oat_render_fields_readonly( $domain_fields, $details_meta ); ?>
         <?php endif; ?>
+        <?php owc_oat_render_extra_meta( $details_meta, $domain_fields ); ?>
     <?php endif; ?>
 
     <!-- Linked Rules -->

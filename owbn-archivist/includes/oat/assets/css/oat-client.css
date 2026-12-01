@@ -226,6 +226,64 @@
     }
 
     .oat-action-card {
+        width: 100%;
         max-width: none;
+        min-width: 0;
+        box-sizing: border-box;
     }
+
+    .oat-action-card input,
+    .oat-action-card select,
+    .oat-action-card textarea {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* Read-only fields on wp-admin screens: the entry page's Details. */
+.wp-admin .oat-fields-readonly {
+    margin: 0 0 16px;
+    padding: 0;
+    max-width: 960px;
+    background: #fff;
+    border: 1px solid #c3c4c7;
+}
+
+.wp-admin .oat-fields-readonly + .oat-fields-readonly {
+    margin-top: -17px;
+}
+
+.wp-admin .oat-ro-field {
+    padding: 8px 16px;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.wp-admin .oat-ro-field:last-child {
+    border-bottom: none;
+}
+
+.wp-admin .oat-ro-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #1d2327;
+    margin-bottom: 2px;
+}
+
+.wp-admin .oat-ro-help {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    color: #646970;
+    margin-top: 1px;
+}
+
+.wp-admin .oat-ro-value {
+    font-size: 14px;
+    color: #3c434a;
+    overflow-wrap: anywhere;
+}
+
+.wp-admin .oat-ro-heading {
+    padding: 16px 16px 4px;
+    border-bottom: 1px solid #ccd0d4;
 }
