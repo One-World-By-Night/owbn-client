@@ -1527,3 +1527,172 @@ function _owc_oat_resolve_auto_prop( $source ) {
 			return '';
 	}
 }
+
+/**
+ * Fills a copy of an entry's meta with what older and imported entries keep on the entry row or in related records
+ * (chronicle, character, character status, linked rules and coordinators), so read-only rendering finds it.
+ *
+ * @param array $meta  Entry meta key/value map.
+ * @param array $entry Entry data.
+ * @param array $rules Linked regulation rules.
+ * @return array Meta with the entry-level values added.
+ */
+function owc_oat_hydrate_meta_from_entry( $meta, $entry, $rules = array() ) {
+	// Chronicle slug — entry row → meta.
+	if ( empty( $meta['chronicle_slug'] ) && ! empty( $entry['chronicle_slug'] ) ) {
+		$meta['chronicle_slug'] = $entry['chronicle_slug'];
+	}
+
+	// Character name — resolve from character_id if not already in meta.
+	if ( empty( $meta['character_name'] ) && ! empty( $entry['character_id'] ) ) {
+		$char_id = (int) $entry['character_id'];
+		if ( $char_id > 0 && class_exists( 'OAT_Character' ) ) {
+			$char = OAT_Character::find( $char_id );
+			if ( $char ) {
+				$meta['character_name'] = $char->character_name;
+				// Store character_id for linking.
+				$meta['_hydrated_character_id'] = $char_id;
+			}
+		} elseif ( $char_id > 0 && function_exists( 'owc_oat_get_character_registry' ) ) {
+			$char_data = owc_oat_get_character_registry( $char_id );
+			if ( ! is_wp_error( $char_data ) && ! empty( $char_data['character'] ) ) {
+				$c = $char_data['character'];
+				$meta['character_name'] = is_array( $c ) ? ( $c['character_name'] ?? '' ) : ( $c->character_name ?? '' );
+				$meta['_hydrated_character_id'] = $char_id;
+			}
+		}
+	}
+
+	// Character status — resolve from character record.
+	if ( empty( $meta['ru_sub_status'] ) && ! empty( $entry['character_id'] ) ) {
+		$char_id = (int) $entry['character_id'];
+		if ( $char_id > 0 && class_exists( 'OAT_Character' ) ) {
+			$char = isset( $char ) ? $char : OAT_Character::find( $char_id );
+			if ( $char && ! empty( $char->status ) ) {
+				$meta['ru_sub_status'] = $char->status;
+			}
+		}
+	}
+
+	// Regulation rules — form field expects JSON array of rule IDs.
+	if ( empty( $meta['regulation_rules'] ) && ! empty( $rules ) ) {
+		$rule_ids = array();
+		foreach ( $rules as $r ) {
+			$rid = is_array( $r ) ? ( $r['rule_id'] ?? $r['id'] ?? 0 ) : ( $r->rule_id ?? $r->id ?? 0 );
+			if ( $rid ) {
+				$rule_ids[] = (int) $rid;
+			}
+		}
+		if ( $rule_ids ) {
+			$meta['regulation_rules'] = wp_json_encode( $rule_ids );
+		}
+	}
+
+	// Coordinator display — derive from linked rules.
+	if ( empty( $meta['coordinator_display'] ) && ! empty( $rules ) ) {
+		$coordinators = array();
+		foreach ( $rules as $r ) {
+			$coord = is_array( $r ) ? ( $r['controlling_coordinator'] ?? $r['coordinator'] ?? '' ) : ( $r->controlling_coordinator ?? $r->coordinator ?? '' );
+			if ( $coord && ! in_array( $coord, $coordinators, true ) ) {
+				$coordinators[] = $coord;
+			}
+		}
+		if ( $coordinators ) {
+			$meta['coordinator_display'] = implode( ', ', $coordinators );
+		}
+	}
+
+	// Coordinator genre from entry row.
+	if ( empty( $meta['coordinator_display'] ) && ! empty( $entry['coordinator_genre'] ) ) {
+		$meta['coordinator_display'] = ucfirst( $entry['coordinator_genre'] );
+	}
+
+	// Title fallback from item_description (migrated R&U entries).
+	if ( empty( $meta['title'] ) && ! empty( $meta['item_description'] ) ) {
+		$meta['title'] = $meta['item_description'];
+	}
+
+	// R&U status — normalize to human-readable.
+	if ( ! empty( $meta['ru_status'] ) ) {
+		$meta['ru_status'] = ucfirst( $meta['ru_status'] );
+	}
+
+	return $meta;
+}
+
+/**
+ * Meta keys never listed among an entry's extra details: shown elsewhere on the page, or kept for the import.
+ *
+ * @return string[]
+ */
+function owc_oat_extra_meta_hidden_keys() {
+	return array(
+		'title', 'description', 'drupal_ru_id', 'drupal_subtype_id',
+		'drupal_cc_id', '_oat_record_snapshot', 'action_type',
+		'regulation_level', 'requires_coord', 'character_id',
+	);
+}
+
+/**
+ * Renders, labelled, the meta values an entry holds beyond the given form fields: what older and imported entries
+ * keep that today's form has no field for. With no fields, renders every value. Hidden keys, the page's own working
+ * keys (starting `_oat_` or `_hydrated_`) and empty values are left out.
+ *
+ * @param array $meta          Entry meta key/value map.
+ * @param array $domain_fields Form field definitions already rendered.
+ * @return void
+ */
+function owc_oat_render_extra_meta( $meta, $domain_fields = array() ) {
+	$labels = array(
+		'item_description'     => 'Item Description',
+		'ru_status'            => 'R&U Status',
+		'regulation_level'     => 'Regulation Level',
+		'action_type'          => 'Action Type',
+		'content_name'         => 'Content Name',
+		'content_type'         => 'Content Type',
+		'xp_cost'              => 'XP Cost',
+		'blood_magic_category' => 'Blood Magic Category',
+		'met_rules'            => 'MET Mechanics',
+		'archival_date'        => 'Archival Date',
+		'source_hst'           => 'Source HST',
+		'new_or_existing'      => 'New or Existing',
+		'pc_npc'               => 'Character Type',
+	);
+	$hidden    = owc_oat_extra_meta_hidden_keys();
+	$form_keys = array();
+	foreach ( (array) $domain_fields as $field ) {
+		if ( isset( $field['key'] ) ) {
+			$form_keys[] = $field['key'];
+		}
+	}
+
+	$extra = array();
+	foreach ( (array) $meta as $key => $value ) {
+		$key = (string) $key;
+		if ( in_array( $key, $form_keys, true ) || in_array( $key, $hidden, true ) || 0 === strpos( $key, '_oat_' ) || 0 === strpos( $key, '_hydrated_' ) ) {
+			continue;
+		}
+		if ( '' === $value || null === $value ) {
+			continue;
+		}
+		$extra[ $key ] = $value;
+	}
+	if ( ! $extra ) {
+		return;
+	}
+
+	echo '<div class="oat-fields-readonly">';
+	foreach ( $extra as $key => $value ) {
+		if ( is_array( $value ) ) {
+			$value = implode( ', ', $value );
+		} elseif ( 'pc_npc' === $key && in_array( strtolower( trim( (string) $value ) ), array( 'pc', 'npc' ), true ) ) {
+			$value = strtoupper( trim( (string) $value ) );
+		}
+		$label = isset( $labels[ $key ] ) ? $labels[ $key ] : ucwords( str_replace( '_', ' ', $key ) );
+		echo '<div class="oat-ro-field">';
+		echo '<div class="oat-ro-label">' . esc_html( $label ) . '</div>';
+		echo '<div class="oat-ro-value">' . esc_html( (string) $value ) . '</div>';
+		echo '</div>';
+	}
+	echo '</div>';
+}

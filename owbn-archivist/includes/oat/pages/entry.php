@@ -59,6 +59,8 @@ function owc_oat_page_entry() {
     // D2: Fetch review context fields for step-aware rendering in action cards.
     $review_fields = $domain_slug ? owc_oat_get_form_fields( $domain_slug, 'review' ) : array();
     $current_step  = isset( $entry['current_step'] ) ? $entry['current_step'] : '';
+    // Details shows what older and imported entries keep on the entry row; Admin Edit keeps the stored meta only.
+    $details_meta  = function_exists( 'owc_oat_hydrate_meta_from_entry' ) ? owc_oat_hydrate_meta_from_entry( $meta, $entry, $rules ) : $meta;
 
     include dirname( __DIR__ ) . '/templates/entry-detail.php';
 }
