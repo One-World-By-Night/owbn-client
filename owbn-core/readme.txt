@@ -4,7 +4,7 @@ Tags: owbn, vampire, larp, sso, accessschema
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.14.3
+Stable tag: 1.14.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Provides shared functionality across all One World by Night sites:
 == Changelog ==
 
 Releases 1.10.0 to 1.12.7 are in the repository's commit history.
+
+= 1.14.4 =
+* Delete Cache button (WP Super Cache, in the admin bar): it now also clears SiteGround's page cache and the object cache, which it left alone, so visitors no longer keep the old copy of a page. On a page of the site it clears SiteGround's copy of that one page. In wp-admin it clears SiteGround's cache for the whole site and flushes the object cache (Memcached, where the site uses it). Sites without SiteGround's socket or without WP Super Cache are not affected.
 
 = 1.14.3 =
 * Elementor, on coords.owbn.net: a Title button in the editor's top bar, beside the page's name (Title & Categories on posts). Clicking it opens Post Settings with the Title box selected, ready to type. The coordinator sites hide the theme's title on Elementor pages, so there is no title on the page to click.

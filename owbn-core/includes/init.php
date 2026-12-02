@@ -81,6 +81,7 @@ require_once __DIR__ . '/help/help.php';
 require_once __DIR__ . '/sso-client-guard.php';
 require_once __DIR__ . '/privacy.php';
 require_once __DIR__ . '/elementor-css.php';
+require_once __DIR__ . '/delete-cache.php';
 
 /**
  * Allow child plugins to register settings tabs.
