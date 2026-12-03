@@ -19,7 +19,7 @@ Em archivist.owbn.net, wp-admin → menu **Archivist** → **Away**. O item só 
 - **Start date** - em branco, é agora.
 - **End date** - o último dia da pausa, incluído. Em branco, vale até você desligar.
 - **Delegate** - o email da conta da pessoa. Só para **Delegate**.
-- **Message** - vai no relatório de quinta-feira para a lista de Coordenadores e no email para o seu delegado. Com **Deny all new requests**, quem pediu lê a mensagem na nota do pedido recusado.
+- **Message** - vai no relatório de quinta-feira para a lista de Coordenadores e no email para o seu delegado. Quem pediu também a lê: na nota do pedido recusado com **Deny all new requests**, e numa nota no pedido e em um email com **Hold all new requests**, **Hold all clocks** e **Delegate**.
 - **Turn it off** - encerra a pausa atual.
 - **Recent** - as últimas pausas do escritório.
 - O Arquivista e a Exec também veem um seletor **Office** e **Running now**, todas as pausas em andamento, de qualquer escritório.
@@ -59,6 +59,7 @@ Em archivist.owbn.net, wp-admin → menu **Archivist** → **Away**. O item só 
 - **Hold all new requests** olha só os pedidos que chegam à Coordinator Review depois que a pausa começa. Os que já esperam continuam contando. Um pedido para dois escritórios é segurado se qualquer um deles estiver em pausa.
 - **Hold all clocks** conta só os pedidos que ainda esperam o seu escritório. Quando um pedido espera dois escritórios e o seu já aprovou, a sua pausa deixa de segurá-lo.
 - **Delegate** funciona ao seu lado. Qualquer um dos dois pode aprovar, e vale para o escritório. Quando a pausa acaba, o delegado sai de todos os pedidos em que não agiu; o que ele aprovou continua aprovado.
+- Com **Hold all new requests**, **Hold all clocks** e **Delegate**, o pedido que chega à sua Coordinator Review durante a pausa recebe uma nota na linha do tempo e quem pediu recebe um email: seu escritório, o último dia da pausa, o que isso significa para o pedido (o relógio para, ou o delegado pode aprovar) e a sua mensagem. Com **Hold all clocks** e **Delegate**, os pedidos que já esperam recebem a mesma nota e o mesmo email quando a pausa entra em vigor. Cada pedido é avisado uma vez por pausa.
 - Um delegado pode ser qualquer pessoa com conta no site do Arquivista. A busca é por email.
 - Uma pausa que começa depois não faz nada até a data de início. Um delegado entra na verificação por hora seguinte.
 - A janela de feriados do regulamento (da 4ª quinta-feira de novembro até 3 de janeiro) e as janelas de eleição param o relógio sozinhas, com ou sem pausa. Veja [Archivist Settings](admin-settings.md).

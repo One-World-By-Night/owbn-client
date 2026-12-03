@@ -19,7 +19,7 @@ On archivist.owbn.net, wp-admin → **Archivist** → **Away**. The menu item sh
 - **Start date** - blank means now.
 - **End date** - the last day of the break, included. Blank means until you turn it off.
 - **Delegate** - the email of the person's account. Only for **Delegate**.
-- **Message** - goes in the Thursday report to the Coordinators list and in the email to your delegate. With **Deny all new requests**, the requester reads it in the note on the declined request.
+- **Message** - goes in the Thursday report to the Coordinators list and in the email to your delegate. The requester reads it too: in the note on a declined request with **Deny all new requests**, and in a note on the request and one email with **Hold all new requests**, **Hold all clocks** and **Delegate**.
 - **Turn it off** - ends the break you have now.
 - **Recent** - the latest breaks for the office.
 - The Archivist and Exec also see an **Office** picker and **Running now**, every break running on any office.
@@ -59,6 +59,7 @@ On archivist.owbn.net, wp-admin → **Archivist** → **Away**. The menu item sh
 - **Hold all new requests** looks only at requests that reach Coordinator Review after the break starts. Requests already waiting keep counting. A request for two offices is held if either office is on hold.
 - **Hold all clocks** counts only requests still waiting on your office. When a request is waiting on two offices and yours has approved, your break no longer holds it.
 - **Delegate** works beside you. Either of you can approve and it counts for the office. When the break ends, the delegate comes off every request they had not acted on; what they approved stays approved.
+- With **Hold all new requests**, **Hold all clocks** and **Delegate**, a request that reaches your Coordinator Review during the break gets a note on its timeline and the requester gets one email: your office, the last day of the break, what it means for the request (the clock stops, or the delegate can approve), and your message. With **Hold all clocks** and **Delegate**, requests already waiting get the same note and email when the break takes effect. Each request is told once per break.
 - A delegate can be anyone with an account on the Archivist site. The match is by email.
 - A break that starts later does nothing until its start date. A delegate is added by the next hourly check.
 - The bylaw's holiday window (the 4th Thursday in November through January 3rd) and the election windows stop the clock on their own, with or without a break. See [Archivist Settings](admin-settings.md).
