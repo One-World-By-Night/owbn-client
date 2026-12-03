@@ -32,7 +32,7 @@ Every action except Bump needs a note.
 
 ## Timers
 
-Coordinator Review approves itself at the first hourly check after 14 days, once the request has had two bumps, unless one of its rules is Elevated. Hold stops the clock and Resume starts it again.
+Coordinator Review approves itself at the first hourly check after 14 days, once the request has had two bumps, unless one of its rules is Elevated. Hold stops the clock and Resume starts it again. The clock also stops from the 4th Thursday in November through January 3rd and during Genre Coordinator Elections, and for a Coordinator who is away: see [Away](help/away.md).
 
 ## For Coordinators
 
