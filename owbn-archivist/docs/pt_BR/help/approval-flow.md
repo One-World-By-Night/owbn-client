@@ -60,7 +60,7 @@ Uma etapa que não se aplica a um pedido é pulada. Cada domínio segue estas et
 - **Um pedido sobre um NPC que um escritório de Coordenador controla, sem crônica, é revisado por esse escritório.** O Staff Review não tem staff de crônica a quem ir, então vai para o Coordenador e o Subcoordenador do escritório. Quando um deles registrou o pedido, o Staff Review é pulado: ninguém revisa o próprio pedido.
 - Quando um pedido é aprovado ou negado, quem o registrou recebe um email; uma negação traz o motivo. Quando ele é devolvido, quem fica com ele em seguida recebe um email.
 - Um pedido aprovado aparece em **Registry Entries** na [Ficha do Personagem](registry-detail.md). Quando o item pertence a um escritório de Coordenador, o escritório ganha acesso ao personagem.
-- **Um Coordenador que está fora pode avisar.** Em [Away](away.md) ele nega todos os pedidos novos, segura todos os relógios ou delega a alguém que aprova ao lado dele, cada um entre duas datas.
+- **Um Coordenador que está fora pode avisar.** Em [Away](away.md) ele segura todos os pedidos novos, segura todos os relógios ou delega a alguém que aprova ao lado dele, cada um entre duas datas.
 - **Hold** para um pedido e o prazo dele; **Resume** retoma o prazo de onde parou.
 - Uma regra de regulamentação marcada como **Elevated** impede uma etapa com prazo de se aprovar sozinha; uma pessoa tem de agir.
 - O History mostra a cada pessoa o que o papel dela permite: a staff do pedido vê as entradas da staff, os Coordenadores veem as deles e as da staff, e o Arquivista vê tudo. Jogadores não veem o History.
