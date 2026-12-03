@@ -60,7 +60,7 @@ A step that doesn't apply to a request is skipped. Each domain runs these steps 
 - **A request about an NPC a Coordinator office owns, with no chronicle, is reviewed by that office.** Staff Review has no chronicle staff to go to, so it goes to the office's Coordinator and Sub-Coordinator. When one of them filed the request, Staff Review is skipped: nobody reviews their own request.
 - When a request is approved or denied, the person who filed it gets an email; a denial carries the reason. When it is sent back, whoever has it next gets an email.
 - An approved request shows under **Registry Entries** on the [Character Record](registry-detail.md). When the item belongs to a Coordinator office, the office gets access to the character.
-- **A Coordinator who is away can say so.** On [Away](away.md) they deny all new requests, hold all clocks, or delegate to someone who approves beside them, each between two dates.
+- **A Coordinator who is away can say so.** On [Away](away.md) they hold all new requests, hold all clocks, or delegate to someone who approves beside them, each between two dates.
 - **Hold** stops a request and its timer; **Resume** starts the timer again where it stopped.
 - A regulation rule marked **Elevated** stops a timed step from approving itself; a person has to act.
 - The History shows each person what their part allows: the request's staff see staff entries, Coordinators see theirs and staff's, and the Archivist sees everything. Players don't see the History.

@@ -1,6 +1,6 @@
 # Away
 
-Diga o que acontece com os pedidos que esperam o seu escritório enquanto você está fora. Escolha uma das três opções, dê uma data de início e uma de fim, e ela roda sozinha.
+Diga o que acontece com os pedidos que esperam o seu escritório enquanto você está fora. Escolha uma das três opções, dê uma data de início e uma data de fim, e ela roda sozinha.
 
 ## Quem pode usar
 
@@ -12,26 +12,26 @@ Em archivist.owbn.net, wp-admin → menu **Archivist** → **Away**. O item só 
 
 ## A tela
 
-- **Deny all new requests** - todo pedido novo que chega à sua Coordinator Review entre as duas datas é negado na hora. Quem o registrou recebe por email a sua mensagem e o dia em que você volta.
-- **Hold all clocks** - o relógio de 14 dias do Bump Bump Pass para em todos os pedidos que esperam você, novos e antigos, entre as duas datas. Ele continua de onde parou.
+- **Hold all new requests** - o relógio de 14 dias do Bump Bump Pass para em todo pedido novo que chega à sua Coordinator Review entre as duas datas, e começa quando a pausa acaba. Os pedidos que já esperam continuam contando.
+- **Hold all clocks** - o relógio de 14 dias do Bump Bump Pass para em todos os pedidos que esperam você, novos e já em espera, entre as duas datas. Ele continua de onde parou.
 - **Delegate** - a pessoa que você indicar vê todos os pedidos que esperam você, agora e conforme chegam os novos, e pode aprová-los. Você também os vê.
 - **Start date** - em branco, é agora.
-- **End date** - em branco, vale até você desligar.
+- **End date** - o último dia da pausa, incluído. Em branco, vale até você desligar.
 - **Delegate** - o email da conta da pessoa. Só para **Delegate**.
-- **Message** - mostrada a quem registrou o pedido quando ele é negado.
+- **Message** - vai no relatório de quinta-feira para a lista de Coordenadores e no email para o seu delegado.
 - **Turn it off** - encerra a pausa atual.
 - **Recent** - as últimas pausas do escritório.
 - O Arquivista e a Exec também veem um seletor **Office** e **Running now**, todas as pausas em andamento, de qualquer escritório.
 
 ## Tarefas comuns
 
-### Negar pedidos novos enquanto você está fora
+### Segurar pedidos novos enquanto você está fora
 
 1. Abra **Away**.
-2. Escolha **Deny all new requests**, defina as datas e, se quiser, escreva uma linha para quem pediu.
+2. Escolha **Hold all new requests**, defina as datas e, se quiser, escreva uma linha.
 3. Clique em **Start the break**.
 
-### Parar o relógio
+### Parar todos os relógios
 
 1. Escolha **Hold all clocks**, defina as datas e clique em **Start the break**.
 
@@ -47,8 +47,9 @@ Em archivist.owbn.net, wp-admin → menu **Archivist** → **Away**. O item só 
 ## Bom saber
 
 - Uma pausa por escritório de cada vez. Começar uma nova encerra a antiga.
-- **Deny** olha só os pedidos novos, no momento em que chegam à Coordinator Review. Os que já esperam ficam como estão. Um pedido para dois escritórios é negado se qualquer um deles estiver fora.
-- **Hold** conta só os pedidos que ainda esperam o seu escritório. Quando um pedido espera dois escritórios e o seu já aprovou, a sua pausa deixa de segurá-lo.
+- Nada aqui nega nem aprova um pedido. Uma pausa só para o relógio; todo pedido continua esperando um Coordenador.
+- **Hold all new requests** olha só os pedidos que chegam à Coordinator Review depois que a pausa começa. Os que já esperam continuam contando. Um pedido para dois escritórios é segurado se qualquer um deles estiver em pausa.
+- **Hold all clocks** conta só os pedidos que ainda esperam o seu escritório. Quando um pedido espera dois escritórios e o seu já aprovou, a sua pausa deixa de segurá-lo.
 - **Delegate** funciona ao seu lado. Qualquer um dos dois pode aprovar, e vale para o escritório. Quando a pausa acaba, o delegado sai de todos os pedidos em que não agiu; o que ele aprovou continua aprovado.
 - Um delegado pode ser qualquer pessoa com conta no site do Arquivista. A busca é por email.
 - Uma pausa que começa depois não faz nada até a data de início. Um delegado entra na verificação por hora seguinte.

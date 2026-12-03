@@ -1,6 +1,6 @@
 # Away
 
-Say what happens to the requests waiting on your office while you are away. Pick one of three, give it a start and an end date, and it runs on its own.
+Say what happens to the requests waiting on your office while you are away. Pick one of three, give it a start date and an end date, and it runs on its own.
 
 ## Who can use this
 
@@ -12,26 +12,26 @@ On archivist.owbn.net, wp-admin → **Archivist** → **Away**. The menu item sh
 
 ## The screen
 
-- **Deny all new requests** - every new request that reaches your Coordinator Review between the two dates is declined at once. The person who filed it is emailed your message and the day you are back.
-- **Hold all clocks** - the 14-day Bump Bump Pass clock stops on every request waiting on you, new and old, between the two dates. It picks up where it stopped.
+- **Hold all new requests** - the 14-day Bump Bump Pass clock stops on every new request that reaches your Coordinator Review between the two dates, and starts when the break ends. Requests already waiting keep counting.
+- **Hold all clocks** - the 14-day Bump Bump Pass clock stops on every request waiting on you, new and already waiting, between the two dates. It picks up where it stopped.
 - **Delegate** - the person you name sees every request waiting on you, now and as new ones arrive, and can approve them. You see them too.
 - **Start date** - blank means now.
-- **End date** - blank means until you turn it off.
+- **End date** - the last day of the break, included. Blank means until you turn it off.
 - **Delegate** - the email of the person's account. Only for **Delegate**.
-- **Message** - shown to the requester when a request is declined.
+- **Message** - goes in the Thursday report to the Coordinators list and in the email to your delegate.
 - **Turn it off** - ends the break you have now.
 - **Recent** - the latest breaks for the office.
 - The Archivist and Exec also see an **Office** picker and **Running now**, every break running on any office.
 
 ## Common tasks
 
-### Decline new requests while you are away
+### Hold new requests while you are away
 
 1. Open **Away**.
-2. Pick **Deny all new requests**, set the dates, and write a line for the requester if you like.
+2. Pick **Hold all new requests**, set the dates, and write a line if you like.
 3. Click **Start the break**.
 
-### Stop the clock
+### Stop every clock
 
 1. Pick **Hold all clocks**, set the dates, and click **Start the break**.
 
@@ -47,8 +47,9 @@ On archivist.owbn.net, wp-admin → **Archivist** → **Away**. The menu item sh
 ## Things to know
 
 - One break per office at a time. Starting a new one ends the old one.
-- **Deny** looks only at new requests, at the moment they reach Coordinator Review. Requests already waiting stay as they are. A request for two offices is declined if either office is away.
-- **Hold** counts only requests still waiting on your office. When a request is waiting on two offices and yours has approved, your break no longer holds it.
+- Nothing here denies or approves a request. A hold only stops a clock; every request still waits for a Coordinator.
+- **Hold all new requests** looks only at requests that reach Coordinator Review after the break starts. Requests already waiting keep counting. A request for two offices is held if either office is on hold.
+- **Hold all clocks** counts only requests still waiting on your office. When a request is waiting on two offices and yours has approved, your break no longer holds it.
 - **Delegate** works beside you. Either of you can approve and it counts for the office. When the break ends, the delegate comes off every request they had not acted on; what they approved stays approved.
 - A delegate can be anyone with an account on the Archivist site. The match is by email.
 - A break that starts later does nothing until its start date. A delegate is added by the next hourly check.
