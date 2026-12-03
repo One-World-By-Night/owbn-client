@@ -301,6 +301,19 @@ class OWC_OAT_Submit_Widget extends Widget_Base
 			var listCarry  = null;
 			var listEditAt = -1;
 			var listPristine = '';
+
+			// Saves each Visual editor's content to its textarea, skipping hidden editors and empty ones beside an open Text tab.
+			function syncEditors() {
+				if (!window.tinyMCE) { return; }
+				$('#oat-frontend-submit-form .wp-editor-area').each(function() {
+					var ed = tinyMCE.get(this.id);
+					if (!ed || (ed.isHidden && ed.isHidden())) { return; }
+					try {
+						if ($(this).closest('.wp-editor-wrap').hasClass('html-active') && $.trim(ed.getContent({ format: 'text' })) === '') { return; }
+						ed.save();
+					} catch (err) {}
+				});
+			}
 			var listSending = false;
 			var listBtnText = <?php echo wp_json_encode( $btn_text ); ?>;
 			var LT = {
@@ -418,7 +431,7 @@ class OWC_OAT_Submit_Widget extends Widget_Base
 			function listStash() {
 				var $c   = $('#oat-domain-fields-container');
 				var form = document.getElementById('oat-frontend-submit-form');
-				if (window.tinyMCE) { try { tinyMCE.triggerSave(); } catch (err) {} }
+				syncEditors();
 				var kind = listKind();
 				var row  = {
 					kind:      kind,
@@ -571,6 +584,7 @@ class OWC_OAT_Submit_Widget extends Widget_Base
 				var i = parseInt($(this).attr('data-i'), 10);
 				var row = listRows[i];
 				if (!row || listEditAt >= 0) { return; }
+				syncEditors();
 				if (listFieldsPresent() && $('#oat-frontend-submit-form').serialize() !== listPristine && !window.confirm(LT.discardAsk)) { return; }
 				var $c = $('#oat-domain-fields-container');
 				listDropEditors($c);
@@ -675,6 +689,7 @@ class OWC_OAT_Submit_Widget extends Widget_Base
 				$btn.prop('disabled', true).text('<?php echo esc_js( __( 'Submitting…', 'owbn-archivist' ) ); ?>');
 				$feedback.html('');
 
+				syncEditors();
 				var formData = $form.serializeArray();
 				formData.push({ name: 'action', value: 'owc_oat_submit_entry_frontend' });
 				formData.push({ name: 'nonce',  value: owc_oat_ajax.nonce });
