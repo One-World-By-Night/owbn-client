@@ -780,7 +780,7 @@ function owc_oat_get_entry( $entry_id ) {
                 'auto_action'   => (string) ( $timer_raw->auto_action ?? '' ),
                 'bump_count'    => (int) ( $timer_raw->bump_count ?? 0 ),
                 'bump_required' => (int) ( $timer_raw->bump_required ?? 0 ),
-                'expires_at'    => owc_oat_format_date( $timer_raw->expires_at ),
+                'expires_at'    => owc_oat_format_date( class_exists( 'OAT_Bbp_Clock' ) ? OAT_Bbp_Clock::display_expires_at( $timer_raw ) : $timer_raw->expires_at ),
                 'status'        => $timer_raw->status,
             );
         }

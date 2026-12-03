@@ -301,22 +301,12 @@ function owbn_gateway_oat_entry( $request ) {
             'bump_count'    => isset( $timer_obj->bump_count ) ? (int) $timer_obj->bump_count : 0,
             'bump_required' => isset( $timer_obj->bump_required ) ? (int) $timer_obj->bump_required : 0,
             'started_at'    => $timer_obj->started_at,
-            'expires_at'    => $timer_obj->expires_at,
+            'expires_at'    => class_exists( 'OAT_Bbp_Clock' ) ? OAT_Bbp_Clock::display_expires_at( $timer_obj ) : $timer_obj->expires_at,
         );
     }
 
-    // BBP eligibility: entry has active timer with bump conditions met.
-    $bbp_eligible = false;
-    if ( $timer_obj && isset( $timer_obj->bump_count ) && isset( $timer_obj->bump_required ) ) {
-        $bump_met = (int) $timer_obj->bump_count >= (int) $timer_obj->bump_required;
-        $time_met = strtotime( $timer_obj->expires_at ) <= time();
-        $bbp_eligible = $bump_met && $time_met;
-
-        // Elevation bars BBP.
-        if ( $bbp_eligible && OAT_Entry_Rule::has_elevation( $entry_id ) ) {
-            $bbp_eligible = false;
-        }
-    }
+    // Bump Bump Pass: the same test the hourly run applies (time out, bumps, no elevated rule, the bylaw's holiday and election windows, a coordinator's break).
+    $bbp_eligible = $timer_obj ? OAT_Timer_Engine::check_bbp_eligible( $entry_id ) : false;
 
     // Available actions for this user: the same list the action guard allows.
     $available_actions = owc_oat_compute_available_actions( $entry, $user_id, OAT_Assignee::for_entry( $entry_id ) );
