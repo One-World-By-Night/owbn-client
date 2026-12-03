@@ -207,6 +207,9 @@ function owc_oat_ajax_get_domain_fields() {
         owc_oat_render_extra_characters_area( $fields );
     }
     if ( class_exists( '_WP_Editors', false ) ) {
+        // Marks TinyMCE's scripts as printed so the response carries no second copy of the editor.
+        $wp_scripts       = wp_scripts();
+        $wp_scripts->done = array_unique( array_merge( $wp_scripts->done, array( 'wp-tinymce', 'wp-tinymce-root' ) ) );
         _WP_Editors::editor_js();
     }
     $html = ob_get_clean();
