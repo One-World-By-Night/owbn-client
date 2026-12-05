@@ -5,8 +5,7 @@
  * Maps ASC roles to AS roles:
  *   exec/(web|admin|head-coordinator|ahc1|ahc2)/coordinator → AS admin
  *   coordinator/slug/coordinator, exec/slug/coordinator      → AS agent
- *   chronicle/slug/hst                                       → AS agent
- *   All of the above can create tickets from the front end.
+ *   Anyone else, sub-coordinators and HSTs included, holds no agent caps.
  *
  * Runs on login and daily cron.
  */
@@ -86,15 +85,11 @@ function owbn_support_get_as_role( $user_id ) {
         if ( preg_match( '#^exec/(web|admin|head-coordinator|ahc1|ahc2)/coordinator$#i', $role ) ) {
             $is_admin = true;
         }
-        // AS agent: any coordinator or exec coordinator.
-        if ( preg_match( '#^coordinator/[^/]+/(coordinator|sub-coordinator)$#i', $role ) ) {
+        // AS agent: department coordinators and exec coordinators, the roles tickets are assigned to.
+        if ( preg_match( '#^coordinator/[^/]+/coordinator$#i', $role ) ) {
             $is_agent = true;
         }
         if ( preg_match( '#^exec/[^/]+/coordinator$#i', $role ) ) {
-            $is_agent = true;
-        }
-        // AS agent: HSTs.
-        if ( preg_match( '#^chronicle/[^/]+/hst$#i', $role ) ) {
             $is_agent = true;
         }
     }

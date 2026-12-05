@@ -28,7 +28,7 @@ REST API producer. Exposes chronicle, coordinator, territory, and vote data as e
 
 **Deployed to:** chronicles.owbn.net, council.owbn.net
 
-### owbn-support (v1.3.0)
+### owbn-support (v1.3.2)
 
 Awesome Support extension. Adds OWBN entity pickers (chronicle, coordinator, character) to support tickets, custom statuses, department auto-assignment, agent sync, inbound email-to-ticket, and email notifications.
 

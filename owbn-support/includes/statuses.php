@@ -52,6 +52,8 @@ function owbn_support_register_post_statuses() {
 add_filter( 'option_wpas_options', 'owbn_support_status_colors' );
 
 function owbn_support_status_colors( $options ) {
+    // wpas_update_option() stores the settings array as a serialized string.
+    $options = maybe_unserialize( $options );
     if ( ! is_array( $options ) ) {
         $options = array();
     }
