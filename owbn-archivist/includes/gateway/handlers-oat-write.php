@@ -194,6 +194,8 @@ function owbn_gateway_oat_submit( $request ) {
                 }
             }
         }
+        // The rules chosen decide whether a coordinator is needed, not the value the remote form posted (as the local submit does).
+        owc_oat_apply_rule_coord_flag( $entry_id, $body['rules'], $meta );
     }
 
     // Coordinators named on the form, and someone to ask when the request needs a coordinator.
