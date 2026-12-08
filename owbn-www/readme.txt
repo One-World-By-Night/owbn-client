@@ -3,7 +3,7 @@ Contributors: oneWorldByNight
 Tags: owbn
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 0.4.7
+Stable tag: 0.4.8
 License: GPL-2.0-or-later
 
 Pieces only the public OWBN website uses, kept in git rather than in its child theme.
@@ -25,6 +25,10 @@ Pieces only the public OWBN website uses, kept in git rather than in its child t
   * A hidden field that bots fill in (rendered by the server; Gravity Forms' own honeypot needs its scripts, so it is off), and one visitor can send a form at most five times an hour.
 
 == Changelog ==
+
+= 0.4.8 =
+* Log Out in the header menu for signed-in members. The toolbar, where it lived, shows only to people who can edit the site, so a member had no way to sign out. The menu item itself is one custom link with the class owbn-logout, set to show to signed-in visitors; the plugin gives it the real log-out address and, on the Portuguese pages, the name "Sair".
+* accounts/sync-list accepts more than one key: each site that syncs accounts can hold a key of its own (option owbn_www_accounts_sync_key_hashes, label to SHA-256), so one site's key can be dropped without touching the others. The existing key keeps working.
 
 = 0.4.7 =
 * POST /owbn/v1/accounts/sync-list also sends each account's AccessSchema roles, so the archivist's daily account sync brings everyone's roles in the same one call.

@@ -7,7 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const OWBN_WWW_ACCOUNTS_SYNC_KEY_HASH = 'owbn_www_accounts_sync_key_hash';
+const OWBN_WWW_ACCOUNTS_SYNC_KEY_HASH   = 'owbn_www_accounts_sync_key_hash';
+const OWBN_WWW_ACCOUNTS_SYNC_KEY_HASHES = 'owbn_www_accounts_sync_key_hashes';
 
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'owbn/v1', '/accounts/sync-list', array(
@@ -18,15 +19,29 @@ add_action( 'rest_api_init', function () {
 } );
 
 /**
- * Whether the request carries the sync key: its SHA-256 matches the one stored on this site.
+ * Whether the request carries a sync key: its SHA-256 matches the one stored on this site, or one of the per-site keys
+ * (option owbn_www_accounts_sync_key_hashes, label to SHA-256, one key for each site that syncs accounts).
  *
  * @param WP_REST_Request $request The request.
  * @return bool
  */
 function owbn_www_accounts_sync_authorized( $request ) {
-	$stored = (string) get_option( OWBN_WWW_ACCOUNTS_SYNC_KEY_HASH, '' );
-	$key    = (string) $request->get_header( 'x-api-key' );
-	return '' !== $stored && '' !== $key && hash_equals( $stored, hash( 'sha256', $key ) );
+	$key = (string) $request->get_header( 'x-api-key' );
+	if ( '' === $key ) {
+		return false;
+	}
+	$sent   = hash( 'sha256', $key );
+	$stored = array( (string) get_option( OWBN_WWW_ACCOUNTS_SYNC_KEY_HASH, '' ) );
+	$more   = get_option( OWBN_WWW_ACCOUNTS_SYNC_KEY_HASHES, array() );
+	if ( is_array( $more ) ) {
+		$stored = array_merge( $stored, array_values( array_map( 'strval', $more ) ) );
+	}
+	foreach ( $stored as $hash ) {
+		if ( '' !== $hash && hash_equals( $hash, $sent ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
