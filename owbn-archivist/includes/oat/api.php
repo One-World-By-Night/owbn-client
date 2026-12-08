@@ -1126,11 +1126,25 @@ function owc_oat_execute_action( $entry_id, $action_type, $note = '', $extra_dat
             );
         }
 
+        // Edit & Resubmit: what the filer changed is saved with the resubmit (it used to be dropped).
+        $resubmit_changes = array();
+        if ( 'submit' === $action_type && isset( $extra_data['meta'] ) ) {
+            if ( is_array( $extra_data['meta'] ) ) {
+                $resubmit_changes = owc_oat_resubmit_changes( $entry, $extra_data['meta'] );
+            }
+            unset( $extra_data['meta'] );
+        }
         $action_data = array_merge( $extra_data, array( 'note' => $note ) );
+        if ( $resubmit_changes ) {
+            $action_data['meta'] = owc_oat_resubmit_full_meta( $entry_id, $resubmit_changes );
+        }
         $result = OAT_Workflow_Engine::process_action( $entry_id, $action_type, $user_id, $action_data );
 
         if ( is_wp_error( $result ) ) {
             return $result;
+        }
+        if ( $resubmit_changes ) {
+            owc_oat_resubmit_finish( $entry_id, $resubmit_changes );
         }
 
         $entry = OAT_Entry::find( $entry_id );
@@ -2192,6 +2206,157 @@ function owc_oat_apply_rule_coord_flag( $entry_id, $rule_ids, array &$meta ) {
     $flag   = owc_oat_rules_require_coordinator( $linked, 'npc' === $pc_npc ? 'npc' : 'pc' ) ? '1' : '0';
     OAT_Entry_Meta::set( (int) $entry_id, 'requires_coord', $flag );
     $meta['requires_coord'] = $flag;
+}
+
+/**
+ * What "Edit & Resubmit" may change, from what the browser posted.
+ *
+ * Only fields the request's own form defines count, and only the kinds a person fills in by hand. A hidden, picker or computed
+ * field is never taken from the browser here: the form posts those blank, and saving them would wipe the request's chronicle,
+ * character and the rest. A rule list is the one picker taken, so a filer can correct the rules. A checklist or tick box missing
+ * from the post means nothing is ticked.
+ *
+ * @param object $entry The request, at the submit step.
+ * @param array  $raw   Posted values by field key (the oat_meta_ prefix removed), unslashed.
+ * @return array Field key => sanitized value, only for the fields that differ from what is stored.
+ */
+function owc_oat_resubmit_changes( $entry, array $raw ) {
+    if ( ! function_exists( 'owc_oat_get_form_fields' ) || ! function_exists( 'owc_oat_sanitize_field' ) || ! class_exists( 'OAT_Entry_Meta' ) ) {
+        return array();
+    }
+    $form    = ! empty( $entry->form_slug ) ? $entry->form_slug : $entry->domain;
+    $handled = array( 'text', 'email', 'url', 'number', 'date', 'time', 'datetime', 'textarea', 'htmlarea', 'select', 'radio', 'checkbox', 'checkboxes', 'coordinator_checkboxes', 'multi_select', 'rule_picker' );
+    $lists   = array( 'checkbox', 'checkboxes', 'coordinator_checkboxes', 'multi_select' );
+    $out     = array();
+    foreach ( (array) owc_oat_get_form_fields( $form, 'submit' ) as $field ) {
+        $key  = isset( $field['key'] ) ? (string) $field['key'] : '';
+        $type = isset( $field['type'] ) ? (string) $field['type'] : 'text';
+        if ( '' === $key || ! in_array( $type, $handled, true ) ) {
+            continue;
+        }
+        if ( array_key_exists( $key, $raw ) ) {
+            $value = $raw[ $key ];
+        } elseif ( in_array( $type, $lists, true ) ) {
+            $value = 'checkbox' === $type ? '' : array();
+        } else {
+            continue;
+        }
+        $stored = (string) OAT_Entry_Meta::get( (int) $entry->id, $key );
+        if ( '' === $stored && ( '' === $value || array() === $value ) ) {
+            continue;
+        }
+        $clean = owc_oat_sanitize_field( $field, $value );
+        if ( (string) $clean !== $stored ) {
+            $out[ $key ] = $clean;
+        }
+    }
+    return $out;
+}
+
+/**
+ * The rule ids in a rule-list value (a JSON list as saved): linked rules only, free-text entries left out.
+ *
+ * @param mixed $value JSON string or array.
+ * @return int[]
+ */
+function owc_oat_resubmit_rule_ids( $value ) {
+    $list = is_string( $value ) ? json_decode( $value, true ) : $value;
+    $ids  = array();
+    foreach ( is_array( $list ) ? $list : array() as $item ) {
+        if ( ! is_array( $item ) && (int) $item > 0 ) {
+            $ids[] = (int) $item;
+        }
+    }
+    return $ids;
+}
+
+/**
+ * The request's whole meta with the filer's changes laid over it, for the submit action to validate and save.
+ *
+ * When the filer changed the rules or the coordinators who must approve, whether the request needs a coordinator is worked out
+ * here as well, so the submit action saves the right answer before it routes the request (the coordinators ticked on the form,
+ * else what the chosen rules need; a form's own copy of the flag is never taken).
+ *
+ * @param int   $entry_id The request.
+ * @param array $changes  From owc_oat_resubmit_changes().
+ * @return array Key => value; internal keys (leading underscore) are left out.
+ */
+function owc_oat_resubmit_full_meta( $entry_id, array $changes ) {
+    $meta = array();
+    foreach ( (array) OAT_Entry_Meta::get_all( (int) $entry_id ) as $row ) {
+        if ( 0 === strpos( (string) $row->meta_key, '_' ) ) {
+            continue;
+        }
+        // OAT_Entry_Meta::set() strips slashes from what it saves; slashing what is already stored keeps it as it is.
+        $meta[ $row->meta_key ] = is_string( $row->meta_value ) ? wp_slash( $row->meta_value ) : $row->meta_value;
+    }
+    foreach ( $changes as $key => $value ) {
+        $meta[ $key ] = is_string( $value ) ? wp_slash( $value ) : $value;
+    }
+
+    $rule_key = isset( $changes['regulation_rules'] ) ? 'regulation_rules' : ( isset( $changes['ru_rules'] ) ? 'ru_rules' : '' );
+    if ( '' === $rule_key && ! isset( $changes['involved_coordinators'] ) ) {
+        return $meta;
+    }
+
+    $named = array();
+    if ( class_exists( 'OAT_Workflow_Engine' ) && isset( $meta['involved_coordinators'] ) ) {
+        $raw   = is_string( $meta['involved_coordinators'] ) ? json_decode( wp_unslash( $meta['involved_coordinators'] ), true ) : $meta['involved_coordinators'];
+        $known = OAT_Workflow_Engine::coordinator_slugs();
+        foreach ( is_array( $raw ) ? $raw : array() as $slug ) {
+            $slug = strtolower( trim( (string) $slug ) );
+            if ( isset( $known[ $slug ] ) ) {
+                $named[ $slug ] = $slug;
+            }
+        }
+    }
+    if ( isset( $changes['involved_coordinators'] ) ) {
+        $meta['involved_coordinators'] = wp_slash( $named ? wp_json_encode( array_values( $named ) ) : '[]' );
+    }
+    if ( $named ) {
+        $meta['requires_coord'] = '1';
+        return $meta;
+    }
+    $rule_ids = array();
+    foreach ( array( 'regulation_rules', 'ru_rules' ) as $rk ) {
+        if ( isset( $meta[ $rk ] ) ) {
+            $rule_ids = owc_oat_resubmit_rule_ids( wp_unslash( $meta[ $rk ] ) );
+            break;
+        }
+    }
+    $pc_npc = isset( $meta['pc_npc'] ) ? (string) wp_unslash( $meta['pc_npc'] ) : '';
+    $meta['requires_coord'] = ( $rule_ids && function_exists( 'owc_oat_rules_require_coordinator' ) && owc_oat_rules_require_coordinator( $rule_ids, 'npc' === $pc_npc ? 'npc' : 'pc' ) ) ? '1' : '0';
+    return $meta;
+}
+
+/**
+ * After a resubmit saved the filer's changes: a changed rule list replaces the request's linked rules (the submit action has
+ * already saved whether it needs a coordinator, which is kept).
+ *
+ * @param int   $entry_id The request.
+ * @param array $changes  From owc_oat_resubmit_changes().
+ * @return void
+ */
+function owc_oat_resubmit_finish( $entry_id, array $changes ) {
+    if ( ! class_exists( 'OAT_Entry_Meta' ) || ! class_exists( 'OAT_Entry_Rule' ) ) {
+        return;
+    }
+    $entry_id = (int) $entry_id;
+    foreach ( array( 'regulation_rules', 'ru_rules' ) as $rk ) {
+        if ( ! isset( $changes[ $rk ] ) ) {
+            continue;
+        }
+        $ids  = owc_oat_resubmit_rule_ids( $changes[ $rk ] );
+        $flag = (string) OAT_Entry_Meta::get( $entry_id, 'requires_coord' );
+        OAT_Entry_Rule::delete_for_entry( $entry_id );
+        foreach ( $ids as $rule_id ) {
+            OAT_Entry_Rule::create( $entry_id, $rule_id );
+        }
+        // Sets the regulation level from the new rules; it also sets the flag, which is put back as the submit action saved it.
+        owc_oat_set_regulation_meta( $entry_id, $ids );
+        OAT_Entry_Meta::set( $entry_id, 'requires_coord', $flag );
+        return;
+    }
 }
 
 

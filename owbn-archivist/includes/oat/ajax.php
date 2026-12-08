@@ -138,6 +138,21 @@ function owc_oat_ajax_process_action() {
         $extra_data['coordinators'] = sanitize_text_field( wp_unslash( $_POST['coordinators'] ) );
     }
 
+    // Edit & Resubmit posts the form's fields too: they go along as the filer's edits (only fields the form defines are kept).
+    if ( 'submit' === $action_type && ! empty( $_POST['oat_resubmit'] ) ) {
+        $posted = array();
+        foreach ( $_POST as $post_key => $post_value ) {
+            if ( 0 !== strpos( (string) $post_key, 'oat_meta_' ) ) {
+                continue;
+            }
+            $field_key = sanitize_key( substr( (string) $post_key, 9 ) );
+            if ( '' !== $field_key ) {
+                $posted[ $field_key ] = is_array( $post_value ) ? array_map( 'wp_unslash', $post_value ) : wp_unslash( $post_value );
+            }
+        }
+        $extra_data['meta'] = $posted;
+    }
+
     $result = owc_oat_execute_action( $entry_id, $action_type, $note, $extra_data );
 
     if ( is_wp_error( $result ) ) {

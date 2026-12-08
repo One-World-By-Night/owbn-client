@@ -338,10 +338,21 @@ function owbn_gateway_oat_action( $request ) {
     if ( isset( $body['note'] ) ) {
         $action_data['note'] = sanitize_textarea_field( $body['note'] );
     }
+    $resubmit_changes = array();
     if ( isset( $body['data'] ) && is_array( $body['data'] ) ) {
         foreach ( $body['data'] as $key => $value ) {
+            if ( 'meta' === $key ) {
+                // Edit & Resubmit from a client site: the filer's edited fields, kept to the fields the request's form defines.
+                if ( 'submit' === $action_type && is_array( $value ) ) {
+                    $resubmit_changes = owc_oat_resubmit_changes( $entry, $value );
+                }
+                continue;
+            }
             $action_data[ sanitize_key( $key ) ] = sanitize_text_field( $value );
         }
+    }
+    if ( $resubmit_changes ) {
+        $action_data['meta'] = owc_oat_resubmit_full_meta( $entry_id, $resubmit_changes );
     }
 
     // Execute the action through the workflow engine.
@@ -349,6 +360,9 @@ function owbn_gateway_oat_action( $request ) {
 
     if ( is_wp_error( $result ) ) {
         return owbn_gateway_respond( $result );
+    }
+    if ( $resubmit_changes ) {
+        owc_oat_resubmit_finish( $entry_id, $resubmit_changes );
     }
 
     // Return updated entry state.

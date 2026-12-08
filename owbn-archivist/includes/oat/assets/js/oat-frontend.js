@@ -198,6 +198,18 @@
 				var addPicked = $form.find('.oat-add-coordinator-box:checked:not(:disabled)').map(function () { return this.value; }).get();
 				if (addPicked.length) { data.coordinators = addPicked.join(','); }
 
+				// Edit & Resubmit: send the form's fields as they stand (a checklist as a list, an unticked box as nothing).
+				if ($form.hasClass('oat-resubmit-form')) {
+					data.oat_resubmit = 1;
+					$.each($form.serializeArray(), function (i, f) {
+						if (f.name === 'entry_id' || f.name === 'action_type' || f.name === 'note') { return; }
+						if (/\[\]$/.test(f.name)) {
+							(data[f.name] = data[f.name] || []).push(f.value);
+						} else if (typeof data[f.name] === 'undefined') {
+							data[f.name] = f.value;
+						}
+					});
+				} else
 				// Include optional fields (reassign target, timer days, etc.)
 				$form.find('[name]').each(function () {
 					var name = $(this).attr('name');
