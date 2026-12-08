@@ -1003,6 +1003,7 @@ function owc_oat_submit( $data ) {
 
             // Set regulation meta from rules.
             owc_oat_set_regulation_meta( $entry_id, $data['rules'] );
+            owc_oat_apply_rule_coord_flag( $entry_id, $data['rules'], $meta );
         }
 
         // Coordinators named on the form, and someone to ask when the request needs a coordinator.
@@ -2154,6 +2155,43 @@ function owc_oat_set_regulation_meta( $entry_id, $rule_ids ) {
     if ( $regulation_level ) {
         OAT_Entry_Meta::set( $entry_id, 'regulation_level', $regulation_level );
     }
+}
+
+/**
+ * The rules chosen on a request decide whether it needs a coordinator, not the value the browser posted.
+ *
+ * The form carries a hidden requires_coord that its script works out from the rules, and the submit action saves every value
+ * posted, so a wrong or stale one overwrote the server's own answer (a notify-only rule sent a Lasombra request to the
+ * character's clan coordinator). This sets the flag from the linked rules, for the character's PC or NPC level, in the database
+ * and in $meta, so what the submit action saves is the same. A request with no linked rule keeps what the form posted, and the
+ * coordinators named on the form still force the flag to 1 afterwards (owc_oat_apply_involved_coordinators).
+ *
+ * @param int   $entry_id The new request.
+ * @param array $rule_ids Rule ids as submitted; free-text rules are arrays and are ignored.
+ * @param array $meta     The values being submitted; requires_coord is set in it.
+ * @return void
+ */
+function owc_oat_apply_rule_coord_flag( $entry_id, $rule_ids, array &$meta ) {
+    if ( ! class_exists( 'OAT_Entry_Meta' ) || ! class_exists( 'OAT_Regulation_Rule' ) || ! function_exists( 'owc_oat_rules_require_coordinator' ) ) {
+        return;
+    }
+    $linked = array();
+    foreach ( (array) $rule_ids as $rule_id ) {
+        if ( is_array( $rule_id ) || (int) $rule_id < 1 ) {
+            continue;
+        }
+        $rule = OAT_Regulation_Rule::find( (int) $rule_id );
+        if ( $rule && ! empty( $rule->genre ) ) {
+            $linked[] = (int) $rule_id;
+        }
+    }
+    if ( ! $linked ) {
+        return;
+    }
+    $pc_npc = isset( $meta['pc_npc'] ) ? (string) $meta['pc_npc'] : (string) OAT_Entry_Meta::get( (int) $entry_id, 'pc_npc' );
+    $flag   = owc_oat_rules_require_coordinator( $linked, 'npc' === $pc_npc ? 'npc' : 'pc' ) ? '1' : '0';
+    OAT_Entry_Meta::set( (int) $entry_id, 'requires_coord', $flag );
+    $meta['requires_coord'] = $flag;
 }
 
 
