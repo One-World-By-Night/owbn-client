@@ -104,6 +104,19 @@
         var addPicked = $form.find('.oat-add-coordinator-box:checked:not(:disabled)').map(function () { return this.value; }).get();
         if (addPicked.length) postData.coordinators = addPicked.join(',');
 
+        // Admin Edit: send the form's fields as they stand (a checklist as a list, an unticked box as nothing).
+        if (actionType === 'admin_edit') {
+            if (typeof tinyMCE !== 'undefined') { tinyMCE.triggerSave(); }
+            $.each($form.serializeArray(), function (i, f) {
+                if (f.name.indexOf('oat_meta_') !== 0) { return; }
+                if (/\[\]$/.test(f.name)) {
+                    (postData[f.name] = postData[f.name] || []).push(f.value);
+                } else if (typeof postData[f.name] === 'undefined') {
+                    postData[f.name] = f.value;
+                }
+            });
+        }
+
         $.post(owc_oat_ajax.url, postData, function(response) {
             if (response.success) {
                 window.location.reload();

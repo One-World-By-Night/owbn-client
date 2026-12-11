@@ -333,6 +333,12 @@ function owbn_gateway_oat_action( $request ) {
         return owbn_gateway_respond( new WP_Error( 'oat_forbidden', 'You cannot take that action on this request.', array( 'status' => 403 ) ) );
     }
 
+    // Admin Edit from a client site: the edited fields are saved onto the request, which stays where it is.
+    if ( 'admin_edit' === $action_type ) {
+        $raw = isset( $body['data']['meta'] ) && is_array( $body['data']['meta'] ) ? $body['data']['meta'] : array();
+        return owbn_gateway_respond( owc_oat_admin_edit_save( $entry, $user_id, isset( $body['note'] ) ? sanitize_textarea_field( $body['note'] ) : '', $raw ) );
+    }
+
     // Build action data.
     $action_data = array();
     if ( isset( $body['note'] ) ) {

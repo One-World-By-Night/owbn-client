@@ -1064,66 +1064,8 @@ function owc_oat_execute_action( $entry_id, $action_type, $note = '', $extra_dat
 
         // Admin Edit: save meta fields without advancing workflow.
         if ( 'admin_edit' === $action_type ) {
-            if ( ! function_exists( 'owc_oat_is_super_user' ) || ! owc_oat_is_super_user( $user_id ) ) {
-                return new WP_Error( 'oat_forbidden', 'Admin edit requires archivist or admin privileges.' );
-            }
-            if ( empty( $note ) ) {
-                return new WP_Error( 'oat_missing_note', 'A reason for the edit is required.' );
-            }
-
-            // Collect meta from POST.
-            $updated_keys = array();
-            foreach ( $_POST as $k => $v ) {
-                if ( strpos( $k, 'oat_meta_' ) === 0 ) {
-                    $meta_key = sanitize_key( substr( $k, 9 ) );
-                    if ( $meta_key ) {
-                        $old_val = OAT_Entry_Meta::get( $entry_id, $meta_key );
-                        $new_val = wp_kses_post( $v );
-                        if ( $old_val !== $new_val ) {
-                            OAT_Entry_Meta::set( $entry_id, $meta_key, $new_val );
-                            $updated_keys[] = $meta_key;
-                        }
-                    }
-                }
-            }
-
-            // If character field was changed, re-resolve character_id on the entry.
-            $char_changed = array_intersect( array( 'character_name', 'character' ), $updated_keys );
-            if ( ! empty( $char_changed ) && class_exists( 'OAT_Character' ) ) {
-                $char_key      = reset( $char_changed );
-                $new_char_uuid = OAT_Entry_Meta::get( $entry_id, $char_key );
-                if ( $new_char_uuid ) {
-                    $new_char = OAT_Character::find_by_uuid( $new_char_uuid );
-                    if ( $new_char && (int) $new_char->id !== (int) $entry->character_id ) {
-                        OAT_Entry::update( $entry_id, array( 'character_id' => (int) $new_char->id ) );
-                        $updated_keys[] = 'character_id';
-                    }
-                }
-            }
-
-            // Log timeline.
-            $changes_note = $note;
-            if ( ! empty( $updated_keys ) ) {
-                $changes_note .= ' [Fields: ' . implode( ', ', $updated_keys ) . ']';
-            }
-            OAT_Timeline::append( array(
-                'entry_id'        => $entry_id,
-                'action_type'     => 'record',
-                'actor_id'        => $user_id,
-                'step'            => $entry->current_step,
-                'visibility_tier' => OAT_Constants::TIER_ARCHIVIST,
-                'note'            => 'Admin edit: ' . $changes_note,
-            ) );
-
-            // Touch entry timestamp via a status re-set (updated_at alone is not in allowed list).
-            OAT_Entry::update_status( $entry_id, $entry->status, $entry->current_step );
-
-            return array(
-                'entry_id' => $entry_id,
-                'status'   => $entry->status,
-                'step'     => $entry->current_step,
-                'message'  => 'Entry updated. ' . count( $updated_keys ) . ' field(s) changed.',
-            );
+            $raw = isset( $extra_data['meta'] ) && is_array( $extra_data['meta'] ) ? $extra_data['meta'] : array();
+            return owc_oat_admin_edit_save( $entry, $user_id, $note, $raw );
         }
 
         // Edit & Resubmit: what the filer changed is saved with the resubmit (it used to be dropped).
@@ -2220,7 +2162,8 @@ function owc_oat_apply_rule_coord_flag( $entry_id, $rule_ids, array &$meta ) {
  * @param array  $raw   Posted values by field key (the oat_meta_ prefix removed), unslashed.
  * @return array Field key => sanitized value, only for the fields that differ from what is stored.
  */
-function owc_oat_resubmit_changes( $entry, array $raw ) {
+function owc_oat_resubmit_changes( $entry, array $raw, &$seen = null ) {
+    $seen = array();
     if ( ! function_exists( 'owc_oat_get_form_fields' ) || ! function_exists( 'owc_oat_sanitize_field' ) || ! class_exists( 'OAT_Entry_Meta' ) ) {
         return array();
     }
@@ -2234,6 +2177,7 @@ function owc_oat_resubmit_changes( $entry, array $raw ) {
         if ( '' === $key || ! in_array( $type, $handled, true ) ) {
             continue;
         }
+        $seen[ $key ] = true;
         if ( array_key_exists( $key, $raw ) ) {
             $value = $raw[ $key ];
         } elseif ( in_array( $type, $lists, true ) ) {
@@ -2251,6 +2195,89 @@ function owc_oat_resubmit_changes( $entry, array $raw ) {
         }
     }
     return $out;
+}
+
+/**
+ * Admin Edit: the edited fields saved straight onto the request, which stays where it is, and the edit logged in its timeline.
+ *
+ * Hand-filled fields and the rule list follow the Edit & Resubmit rules. A picker the form defines is taken only when the browser
+ * sent a value, so a blank never wipes the chronicle or character; signatures and computed fields are never taken.
+ *
+ * @param object $entry   The request.
+ * @param int    $user_id Who edits.
+ * @param string $note    The reason for the edit.
+ * @param array  $raw     Posted values by field key (the oat_meta_ prefix removed), unslashed.
+ * @return array|WP_Error { entry_id, status, step, message }
+ */
+function owc_oat_admin_edit_save( $entry, $user_id, $note, array $raw ) {
+    if ( ! function_exists( 'owc_oat_is_super_user' ) || ! owc_oat_is_super_user( $user_id ) ) {
+        return new WP_Error( 'oat_forbidden', 'Admin edit requires archivist or admin privileges.', array( 'status' => 403 ) );
+    }
+    if ( '' === trim( (string) $note ) ) {
+        return new WP_Error( 'oat_missing_note', 'A reason for the edit is required.', array( 'status' => 400 ) );
+    }
+    $entry_id = (int) $entry->id;
+
+    // No fields sent (a form that shows none, or an older client site) changes nothing; it never reads as every box unticked.
+    $seen    = array();
+    $changes = $raw ? owc_oat_resubmit_changes( $entry, $raw, $seen ) : array();
+    $form    = ! empty( $entry->form_slug ) ? $entry->form_slug : $entry->domain;
+    $skip    = array( 'heading', 'hidden', 'signature', 'auto_prop', 'coordinator_display' );
+    foreach ( (array) owc_oat_get_form_fields( $form, 'submit' ) as $field ) {
+        $key  = isset( $field['key'] ) ? (string) $field['key'] : '';
+        $type = isset( $field['type'] ) ? (string) $field['type'] : 'text';
+        if ( '' === $key || isset( $seen[ $key ] ) || in_array( $type, $skip, true ) || ! array_key_exists( $key, $raw ) ) {
+            continue;
+        }
+        $clean = (string) owc_oat_sanitize_field( $field, $raw[ $key ] );
+        if ( '' !== $clean && $clean !== (string) OAT_Entry_Meta::get( $entry_id, $key ) ) {
+            $changes[ $key ] = $clean;
+        }
+    }
+
+    $updated_keys = array();
+    foreach ( $changes as $key => $value ) {
+        OAT_Entry_Meta::set( $entry_id, $key, is_string( $value ) ? wp_slash( $value ) : (string) $value );
+        $updated_keys[] = $key;
+    }
+
+    // If character field was changed, re-resolve character_id on the entry.
+    $char_changed = array_intersect( array( 'character_name', 'character' ), $updated_keys );
+    if ( ! empty( $char_changed ) && class_exists( 'OAT_Character' ) ) {
+        $char_key      = reset( $char_changed );
+        $new_char_uuid = OAT_Entry_Meta::get( $entry_id, $char_key );
+        if ( $new_char_uuid ) {
+            $new_char = OAT_Character::find_by_uuid( $new_char_uuid );
+            if ( $new_char && (int) $new_char->id !== (int) $entry->character_id ) {
+                OAT_Entry::update( $entry_id, array( 'character_id' => (int) $new_char->id ) );
+                $updated_keys[] = 'character_id';
+            }
+        }
+    }
+
+    // Log timeline.
+    $changes_note = $note;
+    if ( ! empty( $updated_keys ) ) {
+        $changes_note .= ' [Fields: ' . implode( ', ', $updated_keys ) . ']';
+    }
+    OAT_Timeline::append( array(
+        'entry_id'        => $entry_id,
+        'action_type'     => 'record',
+        'actor_id'        => $user_id,
+        'step'            => $entry->current_step,
+        'visibility_tier' => OAT_Constants::TIER_ARCHIVIST,
+        'note'            => 'Admin edit: ' . $changes_note,
+    ) );
+
+    // Touch entry timestamp via a status re-set (updated_at alone is not in allowed list).
+    OAT_Entry::update_status( $entry_id, $entry->status, $entry->current_step );
+
+    return array(
+        'entry_id' => $entry_id,
+        'status'   => $entry->status,
+        'step'     => $entry->current_step,
+        'message'  => 'Entry updated. ' . count( $updated_keys ) . ' field(s) changed.',
+    );
 }
 
 /**

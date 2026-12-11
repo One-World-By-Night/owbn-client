@@ -138,8 +138,8 @@ function owc_oat_ajax_process_action() {
         $extra_data['coordinators'] = sanitize_text_field( wp_unslash( $_POST['coordinators'] ) );
     }
 
-    // Edit & Resubmit posts the form's fields too: they go along as the filer's edits (only fields the form defines are kept).
-    if ( 'submit' === $action_type && ! empty( $_POST['oat_resubmit'] ) ) {
+    // Edit & Resubmit and Admin Edit post the form's fields too: they go along as the edits.
+    if ( ( 'submit' === $action_type && ! empty( $_POST['oat_resubmit'] ) ) || 'admin_edit' === $action_type ) {
         $posted = array();
         foreach ( $_POST as $post_key => $post_value ) {
             if ( 0 !== strpos( (string) $post_key, 'oat_meta_' ) ) {

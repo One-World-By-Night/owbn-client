@@ -94,7 +94,7 @@ class OWC_OAT_Elementor_Loader
 	 * Assets are registered (not enqueued) here — Elementor loads them
 	 * on-demand via get_style_depends() / get_script_depends() on each widget.
 	 *
-	 * Also localizes owc_oat_ajax for frontend AJAX calls (mirrors admin.php localization).
+	 * Also localizes owc_oat_ajax for frontend AJAX calls (mirrors admin.php localization), on owc-oat-client.
 	 *
 	 * @return void
 	 */
@@ -159,12 +159,13 @@ class OWC_OAT_Elementor_Loader
 			true
 		);
 
-		// Localize nonce + AJAX URL for frontend (mirrors admin.php localization).
+		// Localize nonce + AJAX URL for frontend (mirrors admin.php localization). Attached to oat-client.js, the first OAT script
+		// to load, so it is defined before any OAT script runs.
 		$current_user = wp_get_current_user();
 		$is_super = $current_user && $current_user->ID && function_exists( 'owc_oat_is_super_user' )
 			? owc_oat_is_super_user( $current_user->ID )
 			: false;
-		wp_localize_script( 'owc-oat-frontend', 'owc_oat_ajax', array(
+		wp_localize_script( 'owc-oat-client', 'owc_oat_ajax', array(
 			'url'                   => admin_url( 'admin-ajax.php' ),
 			'nonce'                 => wp_create_nonce( 'owc_oat_nonce' ),
 			'creature_nonce'        => wp_create_nonce( 'oat_creature_picker' ),
