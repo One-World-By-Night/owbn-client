@@ -48,7 +48,7 @@ function owc_oat_render_fame_registry( $args = [] ) {
 							data-identity="<?php echo esc_attr( strtolower( $row['identity'] ) ); ?>"
 							data-level="<?php echo esc_attr( $row['level'] ); ?>"
 							data-influence="<?php echo esc_attr( strtolower( $row['influence'] ) ); ?>"
-							data-notes="<?php echo esc_attr( strtolower( wp_strip_all_tags( $row['notes'] ) ) ); ?>"
+							data-notes="<?php echo esc_attr( strtolower( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( '<', ' <', $row['description'] . ' ' . $row['scope'] ) ) ) ) ) ); ?>"
 						>
 							<div class="oat-fame-row oat-fame-summary" role="row" onclick="this.parentElement.classList.toggle('oat-fame-open');" style="cursor:pointer;">
 								<div class="oat-fame-cell" role="cell" style="flex:2;">
@@ -73,8 +73,12 @@ function owc_oat_render_fame_registry( $args = [] ) {
 								<?php if ( $row['influence'] ) : ?>
 									<p style="margin:4px 0;"><strong><?php esc_html_e( 'Influences:', 'owbn-archivist' ); ?></strong> <?php echo esc_html( $row['influence'] ); ?></p>
 								<?php endif; ?>
-								<?php if ( $row['notes'] ) : ?>
-									<p style="margin:4px 0;"><strong><?php esc_html_e( 'Notes:', 'owbn-archivist' ); ?></strong> <?php echo wp_kses_post( $row['notes'] ); ?></p>
+								<?php // Rich text fields: blank lines become paragraphs and single line breaks stay, as on the entry page. ?>
+								<?php if ( '' !== trim( $row['description'] ) ) : ?>
+									<div class="oat-fame-text"><?php echo wp_kses_post( wpautop( '<strong>' . esc_html__( 'Notes:', 'owbn-archivist' ) . '</strong> ' . $row['description'] ) ); ?></div>
+								<?php endif; ?>
+								<?php if ( '' !== trim( $row['scope'] ) ) : ?>
+									<div class="oat-fame-text oat-fame-scope"><?php echo wp_kses_post( wpautop( '<strong>' . esc_html__( 'Scope:', 'owbn-archivist' ) . '</strong> ' . $row['scope'] ) ); ?></div>
 								<?php endif; ?>
 							</div>
 						</div>
@@ -92,6 +96,8 @@ function owc_oat_render_fame_registry( $args = [] ) {
 	.oat-fame-entry.oat-fame-open .oat-fame-detail { display: block !important; }
 	.oat-fame-entry.oat-fame-open .oat-fame-arrow { display: inline-block; transform: rotate(90deg); }
 	.oat-fame-arrow { display: inline-block; font-size: 0.7em; margin-right: 6px; transition: transform 0.15s; }
+	.oat-fame-text p { margin: 4px 0; }
+	.oat-fame-scope { font-style: italic; }
 	</style>
 	<?php
 }
@@ -140,13 +146,6 @@ function owc_oat_query_fame_entries() {
 		$chronicle_slug  = $meta['chronicle_slug'] ?? '';
 		$chronicle_label = owc_oat_fame_chronicle_label( $chronicle_slug );
 
-		$description = $meta['fame_description'] ?? '';
-		$scope       = $meta['fame_scope'] ?? '';
-		$notes       = $description;
-		if ( $scope ) {
-			$notes .= ( $notes ? '<br>' : '' ) . '<em>Scope: ' . $scope . '</em>';
-		}
-
 		// Resolve character name — may be a UUID from the picker.
 		$char_name = $meta['character_name'] ?? '(unknown)';
 		if ( preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $char_name ) ) {
@@ -161,7 +160,8 @@ function owc_oat_query_fame_entries() {
 			'identity'       => $meta['fame_public_id'] ?? '',
 			'level'          => isset( $meta['fame_level'] ) ? (int) $meta['fame_level'] : 0,
 			'influence'      => $influence,
-			'notes'          => $notes,
+			'description'    => (string) ( $meta['fame_description'] ?? '' ),
+			'scope'          => (string) ( $meta['fame_scope'] ?? '' ),
 		];
 	}
 
