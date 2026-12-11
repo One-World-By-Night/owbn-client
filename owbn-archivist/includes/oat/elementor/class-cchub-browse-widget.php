@@ -174,9 +174,8 @@ class OWC_CCHub_Browse_Widget extends Widget_Base {
 
 				function nl2br(str) {
 					if (!str) return '';
-					// If it already has HTML block tags, return as-is.
-					if (/<(p|div|br|ul|ol|h[1-6])\b/i.test(str)) return str;
-					return str.replace(/\n/g, '<br>');
+					// Line breaks typed as plain text show, beside any HTML (newlines between tags are layout, not text).
+					return String(str).replace(/\r\n?/g, '\n').replace(/>\s*\n\s*</g, '><').replace(/\n/g, '<br>');
 				}
 
 				// Detect current language slug from URL path (e.g. '/pt/...' → 'pt').

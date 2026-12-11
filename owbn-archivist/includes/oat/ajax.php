@@ -593,12 +593,11 @@ function owc_oat_ajax_submit_entry_frontend() {
         $list_prior = array_slice( array_values( array_unique( array_filter( array_map( 'absint', (array) wp_unslash( $_POST['oat_batch_prior'] ) ) ) ) ), 0, 50 );
     }
 
-    // The form's rich-text and multi-line fields keep their formatting and line breaks; every other value stays one line.
-    $multiline = array();
+    // Rich-text fields keep their formatting; every other value keeps its line breaks (a one-line input has none).
+    $rich = array();
     foreach ( (array) owc_oat_get_form_fields( '' !== $form_slug ? $form_slug : $domain, 'submit' ) as $field ) {
-        $type = isset( $field['type'] ) ? (string) $field['type'] : '';
-        if ( ! empty( $field['key'] ) && ( 'htmlarea' === $type || 'textarea' === $type ) ) {
-            $multiline[ (string) $field['key'] ] = $type;
+        if ( ! empty( $field['key'] ) && isset( $field['type'] ) && 'htmlarea' === $field['type'] ) {
+            $rich[ (string) $field['key'] ] = true;
         }
     }
 
@@ -617,10 +616,10 @@ function owc_oat_ajax_submit_entry_frontend() {
         }
         if ( is_array( $value ) ) {
             $meta[ $clean_key ] = array_map( 'sanitize_text_field', array_map( 'wp_unslash', $value ) );
-        } elseif ( isset( $multiline[ $clean_key ] ) ) {
-            $meta[ $clean_key ] = 'htmlarea' === $multiline[ $clean_key ] ? wp_kses_post( wp_unslash( $value ) ) : sanitize_textarea_field( wp_unslash( $value ) );
+        } elseif ( isset( $rich[ $clean_key ] ) ) {
+            $meta[ $clean_key ] = wp_kses_post( wp_unslash( $value ) );
         } else {
-            $meta[ $clean_key ] = sanitize_text_field( wp_unslash( $value ) );
+            $meta[ $clean_key ] = sanitize_textarea_field( wp_unslash( $value ) );
         }
     }
 

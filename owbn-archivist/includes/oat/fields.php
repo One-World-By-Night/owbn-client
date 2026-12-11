@@ -1205,7 +1205,7 @@ function owc_oat_render_field_readonly( $field, $value = '' ) {
 			break;
 
 		default:
-			echo esc_html( $value );
+			echo nl2br( esc_html( (string) $value ) );
 			break;
 	}
 
@@ -1343,7 +1343,8 @@ function owc_oat_sanitize_field( $field, $raw_value ) {
 			return sanitize_text_field( $raw_value );
 
 		default:
-			return sanitize_text_field( $raw_value );
+			// Any other value keeps its line breaks; a one-line input has none.
+			return sanitize_textarea_field( $raw_value );
 	}
 }
 
@@ -1690,7 +1691,7 @@ function owc_oat_render_extra_meta( $meta, $domain_fields = array() ) {
 		$label = isset( $labels[ $key ] ) ? $labels[ $key ] : ucwords( str_replace( '_', ' ', $key ) );
 		echo '<div class="oat-ro-field">';
 		echo '<div class="oat-ro-label">' . esc_html( $label ) . '</div>';
-		echo '<div class="oat-ro-value">' . esc_html( (string) $value ) . '</div>';
+		echo '<div class="oat-ro-value">' . nl2br( esc_html( (string) $value ) ) . '</div>';
 		echo '</div>';
 	}
 	echo '</div>';

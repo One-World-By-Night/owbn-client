@@ -142,7 +142,7 @@ function owbn_gateway_oat_submit( $request ) {
                     if ( isset( $field_map[ $safe_key ] ) ) {
                         $meta[ $safe_key ] = owc_oat_sanitize_field( $field_map[ $safe_key ], $value );
                     } else {
-                        $meta[ $safe_key ] = is_array( $value ) ? owc_oat_clean_meta_value( $value ) : sanitize_text_field( $value );
+                        $meta[ $safe_key ] = is_array( $value ) ? owc_oat_clean_meta_value( $value ) : sanitize_textarea_field( $value );
                     }
                 }
             } else {
@@ -348,7 +348,7 @@ function owbn_gateway_oat_action( $request ) {
                 }
                 continue;
             }
-            $action_data[ sanitize_key( $key ) ] = sanitize_text_field( $value );
+            $action_data[ sanitize_key( $key ) ] = is_scalar( $value ) ? sanitize_textarea_field( (string) $value ) : '';
         }
     }
     if ( $resubmit_changes ) {

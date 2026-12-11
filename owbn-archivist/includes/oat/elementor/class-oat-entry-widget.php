@@ -493,7 +493,7 @@ class OWC_OAT_Entry_Widget extends Widget_Base
 								<div class="oat-batch-reason">
 									<?php
 									/* translators: %s: the reviewer's reason for vetoing a line */
-									echo esc_html( sprintf( __( 'Reason: %s', 'owbn-archivist' ), $line['veto_reason'] ) );
+									echo nl2br( esc_html( sprintf( __( 'Reason: %s', 'owbn-archivist' ), $line['veto_reason'] ) ) );
 									?>
 								</div>
 							<?php endif; ?>
