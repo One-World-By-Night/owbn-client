@@ -3348,10 +3348,9 @@ function owc_cchub_render_entry_html( $d, $lang_prefix = '' ) {
         }
     }
 
+    // Blank lines become paragraphs and single line breaks stay, beside any HTML the editor saved (lists, headings).
     $nl2br_block = function ( $str ) {
-        if ( $str === '' ) return '';
-        if ( preg_match( '/<(p|div|br|ul|ol|h[1-6])\b/i', $str ) ) return $str;
-        return nl2br( $str );
+        return '' === (string) $str ? '' : wpautop( (string) $str );
     };
 
     if ( ! empty( $d['met_rules'] ) ) {

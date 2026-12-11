@@ -994,9 +994,8 @@ function owc_oat_render_field_readonly( $field, $value = '' ) {
 
 	switch ( $type ) {
 		case 'htmlarea':
-			// If content has HTML block tags, render as-is; otherwise convert newlines.
-			$has_blocks = preg_match( '/<(p|div|br|ul|ol|h[1-6])\b/i', $value );
-			echo $has_blocks ? wp_kses_post( $value ) : nl2br( wp_kses_post( $value ) );
+			// Blank lines become paragraphs and single line breaks stay, beside any HTML the editor saved (lists, headings).
+			echo wp_kses_post( wpautop( (string) $value ) );
 			break;
 
 		case 'textarea':
