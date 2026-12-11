@@ -2189,6 +2189,11 @@ function owc_oat_resubmit_changes( $entry, array $raw, &$seen = null ) {
         if ( '' === $stored && ( '' === $value || array() === $value ) ) {
             continue;
         }
+        // A date, time or date-time sent back as the form showed it is unchanged: the stored value stays exactly as it is.
+        if ( in_array( $type, array( 'date', 'time', 'datetime' ), true ) && function_exists( 'owc_oat_date_input_value' )
+            && is_string( $value ) && trim( $value ) === owc_oat_date_input_value( $type, $stored ) ) {
+            continue;
+        }
         $clean = owc_oat_sanitize_field( $field, $value );
         if ( (string) $clean !== $stored ) {
             $out[ $key ] = $clean;

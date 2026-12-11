@@ -202,6 +202,9 @@ function owc_oat_render_field( $field, $value = '' ) {
 		case 'time':
 		case 'datetime':
 			$input_type = ( 'datetime' === $type ) ? 'datetime-local' : $type;
+			if ( in_array( $type, array( 'date', 'time', 'datetime' ), true ) ) {
+				$value = owc_oat_date_input_value( $type, $value );
+			}
 			echo '<div class="oat-field"' . $cond_attrs . '>';
 			echo '<div class="oat-field-label"><label for="' . $id . '">' . esc_html( $label ) . $req_star . '</label></div>';
 			echo '<div class="oat-field-content">';
@@ -1236,6 +1239,32 @@ function owc_oat_sanitize_fields( $fields, $raw_values ) {
 		$clean[ $key ] = owc_oat_sanitize_field( $field, $raw );
 	}
 	return $clean;
+}
+
+/**
+ * A stored date, time or date-time in the form its browser input shows (date YYYY-MM-DD, time HH:MM, date-time
+ * YYYY-MM-DDTHH:MM). A stored value in another form, such as an imported 2025-05-13T19:43:36, is cut to that form; one that
+ * cannot be read gives ''.
+ *
+ * @param string $type  date, time or datetime.
+ * @param mixed  $value The stored value.
+ * @return string
+ */
+function owc_oat_date_input_value( $type, $value ) {
+	$value = trim( (string) $value );
+	if ( '' === $value ) {
+		return '';
+	}
+	if ( 'date' === $type ) {
+		return preg_match( '/^(\d{4}-\d{2}-\d{2})/', $value, $m ) ? $m[1] : '';
+	}
+	if ( 'datetime' === $type ) {
+		return preg_match( '/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/', $value, $m ) ? $m[1] . 'T' . $m[2] : '';
+	}
+	if ( 'time' === $type ) {
+		return preg_match( '/^(\d{2}:\d{2})/', $value, $m ) ? $m[1] : '';
+	}
+	return $value;
 }
 
 /**
