@@ -4,7 +4,7 @@ Tags: owbn, vampire, larp, sso, accessschema
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.14.5
+Stable tag: 1.15.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Provides shared functionality across all One World by Night sites:
 == Changelog ==
 
 Releases 1.10.0 to 1.12.7 are in the repository's commit history.
+
+= 1.15.0 =
+* Google Link, off until it is switched on in Settings > General: keeps owbn.net Google Groups lists in step with this site's records. A list takes its members from record roles (chronicle HST, staff, CM, coordinator, sub-coordinators; private or public email) and AccessSchema role patterns, matched by email only. A new list reports only: each run lists who would be added or removed and changes nothing. A live list adds at once and removes a member only when two runs in a row flag them; list owners and managers are never touched. A run changes nothing when a source fails or the count falls far below the last good run. A live run can be undone from the run log. A server cron runs `wp owbn google-link run` at 4 AM Eastern. Until a Google key file is set, lists use test members kept on the site.
 
 = 1.14.5 =
 * Account sync for a client site: every account on www can get an account here, matched by email only. An email that is already here is left exactly as it is; a new email gets a subscriber account with the names, player ID and AccessSchema roles www holds for it; a login that belongs to another email here is reported and never created. No mail is sent and nothing is deleted. The daily run is off until it is switched on for the site, and creates at most 100 accounts a run. Nothing changes on a site until it is set up.

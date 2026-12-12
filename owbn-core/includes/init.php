@@ -21,6 +21,9 @@ require_once __DIR__ . '/helpers/init.php';
 // ── AccessSchema client ─────────────────────────────────────────────────────
 require_once __DIR__ . '/accessschema/init.php';
 
+// ── Google Link (off unless switched on in Settings > General) ─────────────
+require_once __DIR__ . '/google-link/init.php';
+
 // ── Player ID ───────────────────────────────────────────────────────────────
 require_once __DIR__ . '/player-id/init.php';
 

@@ -237,6 +237,7 @@ $anonymize_author = (bool) get_option( owc_option_name( 'anonymize_author' ), fa
         array( 'label' => 'OAT',          'enable_key' => 'enable_oat',          'mode_key' => 'oat_mode' ),
         array( 'label' => 'accessSchema', 'enable_key' => 'asc_enabled',         'mode_key' => 'asc_mode' ),
         array( 'label' => 'UX Feedback',  'enable_key' => 'ux_feedback_enabled', 'mode_key' => '' ),
+        array( 'label' => 'Google Link',  'enable_key' => 'enable_google_link',  'mode_key' => '' ),
     );
     ?>
     <table class="widefat owc-data-sources-table">
