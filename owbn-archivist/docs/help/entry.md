@@ -77,6 +77,7 @@ From the top down:
 - **Bump** counts toward the bumps some timed steps need before they approve or deny on their own. It works only while the step has an active timer, and it doesn't move the deadline.
 - The History shows each person what their part allows: the request's staff see staff entries, Coordinators see theirs and staff's, and the Archivist sees everything. Players don't see the History.
 - What happens after you approve depends on the form; see [How a Request Moves](approval-flow.md).
+- A link to approved custom content opens the item on the [ccHub](cchub.md) for anyone who can't open the request itself, signed in or not, so old links to custom content still work.
 
 ## Troubleshooting
 

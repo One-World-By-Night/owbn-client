@@ -77,6 +77,7 @@ De cima para baixo:
 - **Bump** conta para os bumps que algumas etapas com prazo precisam antes de aprovar ou negar sozinhas. Só funciona enquanto a etapa tem um prazo ativo, e não muda o prazo.
 - O History mostra a cada pessoa o que o papel dela permite: a staff do pedido vê as entradas da staff, os Coordenadores veem as deles e as da staff, e o Arquivista vê tudo. Jogadores não veem o History.
 - O que acontece depois que você aprova depende do formulário; veja [Como um Pedido Anda](approval-flow.md).
+- Um link para conteúdo personalizado aprovado abre o item no [ccHub](cchub.md) para quem não pode abrir o próprio pedido, com login ou não, então links antigos para conteúdo personalizado continuam funcionando.
 
 ## Solução de problemas
 

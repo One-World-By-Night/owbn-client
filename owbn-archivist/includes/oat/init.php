@@ -33,6 +33,9 @@ require_once __DIR__ . '/ajax.php';
 // Alerts: waiting on you, watched requests changed this week, the email choice.
 require_once __DIR__ . '/alerts.php';
 
+// Request-page links to approved custom content open on ccHub for anyone who cannot open the request.
+require_once __DIR__ . '/cchub-redirect.php';
+
 // Registry shared shell (used by widget + backend template).
 require_once __DIR__ . '/registry-shell.php';
 

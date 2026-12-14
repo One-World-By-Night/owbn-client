@@ -300,7 +300,11 @@ class OWC_OAT_Entry_Widget extends Widget_Base
 			return;
 		}
 
-		$bundle = owc_oat_get_entry( $entry_id );
+		// The ccHub redirect check may already have fetched it for this page.
+		$bundle = function_exists( 'owc_oat_entry_prefetch' ) ? owc_oat_entry_prefetch( $entry_id ) : null;
+		if ( null === $bundle ) {
+			$bundle = owc_oat_get_entry( $entry_id );
+		}
 		if ( is_array( $bundle ) && function_exists( 'owc_oat_readonly_lookups' ) ) {
 			owc_oat_readonly_lookups( $bundle );
 		}
