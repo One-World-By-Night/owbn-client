@@ -31,10 +31,12 @@ Qualquer pessoa, com login ou não.
 
 - Só aparece conteúdo personalizado aprovado; um pedido ainda em revisão não aparece.
 - Um personagem que aprende conteúdo personalizado registra [Learn Custom Content](form-cl_learn_custom_content.md), que aponta para o item aqui.
+- A página própria de um item tem um link que você pode compartilhar, por exemplo para mostrar a um Contador de Histórias que o item está registrado: qualquer pessoa o abre, com login ou não.
 
 ## Solução de problemas
 
 - **"No custom content found."** A categoria está vazia.
+- **"That custom content is not in ccHub: only approved custom content shows here."** O link aponta para um pedido ainda em revisão, negado ou cancelado, ou que não é conteúdo personalizado.
 
 ## Relacionados
 

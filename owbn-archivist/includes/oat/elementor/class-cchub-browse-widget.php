@@ -46,6 +46,19 @@ class OWC_CCHub_Browse_Widget extends Widget_Base {
 		$cat_url   = $settings['categories_url'] ?: '/cchub/';
 		$type      = isset( $_GET['type'] ) ? sanitize_text_field( $_GET['type'] ) : '';
 
+		// ?entry=N: one approved item on its own page, the same public fields as the pop-up, so a link to it works for
+		// anyone (the request page is only for people with a part in the request).
+		$entry_id = isset( $_GET['entry'] ) ? absint( $_GET['entry'] ) : 0;
+		$missing  = false;
+		if ( $entry_id ) {
+			$entry = function_exists( 'owc_oat_get_cchub_entry' ) ? owc_oat_get_cchub_entry( $entry_id ) : null;
+			if ( is_array( $entry ) && ! empty( $entry['id'] ) && function_exists( 'owc_cchub_render_entry_html' ) ) {
+				$this->render_entry( $entry, $type, $cat_url );
+				return;
+			}
+			$missing = true;
+		}
+
 		// Fetch via API wrapper (supports local + remote mode).
 		$items = function_exists( 'owc_oat_get_cchub_browse' )
 			? owc_oat_get_cchub_browse( $type )
@@ -60,6 +73,9 @@ class OWC_CCHub_Browse_Widget extends Widget_Base {
 		?>
 		<div class="cchub-browse">
 			<p><a href="<?php echo esc_url( $cat_url ); ?>">&larr; All Categories</a></p>
+			<?php if ( $missing ) : ?>
+				<p class="cchub-entry-missing" style="padding:8px 12px;background:#fcf0f1;border:1px solid #f0c5c9;border-radius:4px;"><?php esc_html_e( 'That custom content is not in ccHub: only approved custom content shows here.', 'owbn-archivist' ); ?></p>
+			<?php endif; ?>
 			<h3><?php echo esc_html( $title ); ?> <span style="color:#888;">(<?php echo count( $items ); ?>)</span></h3>
 
 			<div style="display:flex;gap:12px;margin:8px 0;align-items:center;">
@@ -110,6 +126,7 @@ class OWC_CCHub_Browse_Widget extends Widget_Base {
 				var ajaxUrl = '<?php echo admin_url( "admin-ajax.php" ); ?>';
 				var nonce = '<?php echo wp_create_nonce( "owc_oat_nonce" ); ?>';
 				var langPrefix = '<?php echo function_exists( "owc_oat_localize_url" ) ? esc_js( rtrim( owc_oat_localize_url( "/" ), "/" ) ) : ""; ?>';
+				var listType = <?php echo wp_json_encode( $type ); ?>;
 
 				function renderPage() {
 					var start = page * perPage;
@@ -188,10 +205,10 @@ class OWC_CCHub_Browse_Widget extends Widget_Base {
 				function openModal(entryId) {
 					modalContent.innerHTML = '<p style="text-align:center;">Loading...</p>';
 					overlay.style.display = '';
-					// Set "open in new tab" link.
+					// "Open in new tab": this page showing just the item (?entry=), which anyone can open.
 					var newtabLink = overlay.querySelector('.cchub-modal-newtab');
 					if (newtabLink) {
-						newtabLink.href = langPrefix + '/oat-entry/?oat_entry=' + entryId;
+						newtabLink.href = window.location.pathname + '?' + (listType ? 'type=' + encodeURIComponent(listType) + '&' : '') + 'entry=' + entryId;
 					}
 
 					var xhr = new XMLHttpRequest();
@@ -263,6 +280,35 @@ class OWC_CCHub_Browse_Widget extends Widget_Base {
 				renderPage();
 			})();
 			</script>
+		</div>
+		<?php
+	}
+
+	/**
+	 * One approved ccHub item on its own page: the pop-up's content in the same white box, with links back to its
+	 * category and to all categories.
+	 *
+	 * @param array  $entry   Public fields from owc_oat_get_cchub_entry().
+	 * @param string $type    Category the link came from ('' when none).
+	 * @param string $cat_url All Categories URL.
+	 */
+	private function render_entry( array $entry, $type, $cat_url ) {
+		$list_type = '' !== $type ? $type : (string) ( $entry['content_type'] ?? '' );
+		$list_url  = remove_query_arg( 'entry' );
+		if ( '' === $type && '' !== $list_type ) {
+			$list_url = add_query_arg( 'type', rawurlencode( $list_type ), $list_url );
+		}
+		$lang_prefix = function_exists( 'owc_oat_localize_url' ) ? rtrim( owc_oat_localize_url( '/' ), '/' ) : '';
+		?>
+		<div class="cchub-browse cchub-entry-page">
+			<p>
+				<a href="<?php echo esc_url( $cat_url ); ?>">&larr; All Categories</a>
+				&middot;
+				<a class="cchub-entry-back" href="<?php echo esc_url( $list_url ); ?>">&larr; <?php echo esc_html( '' !== $list_type ? $list_type : 'All Custom Content' ); ?></a>
+			</p>
+			<div class="cchub-entry" style="background:#fff;max-width:960px;border-radius:8px;padding:24px;box-sizing:border-box;">
+				<?php echo owc_cchub_render_entry_html( $entry, $lang_prefix ); // Built from escaped parts. ?>
+			</div>
 		</div>
 		<?php
 	}

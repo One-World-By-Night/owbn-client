@@ -31,10 +31,12 @@ Anyone, signed in or not.
 
 - Only approved custom content shows; a request still in review doesn't.
 - A character who learns custom content files [Learn Custom Content](form-cl_learn_custom_content.md), which points at the item here.
+- An item's own page has a link you can share, for example to show a Storyteller the item is on record: anyone can open it, signed in or not.
 
 ## Troubleshooting
 
 - **"No custom content found."** The category is empty.
+- **"That custom content is not in ccHub: only approved custom content shows here."** The link names a request that is still in review, was denied or cancelled, or is not custom content.
 
 ## Related
 
