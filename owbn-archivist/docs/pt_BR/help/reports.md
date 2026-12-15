@@ -8,7 +8,7 @@ HSTs, staff e CMs veem as próprias crônicas; Coordenadores e Subcoordenadores 
 
 | Tela de relatórios | Tudo para |
 | --- | --- |
-| OAT Reports (todos os sites da OWbN) | Administradores do site, o Arquivista e a staff do Arquivista, o Coordenador de Membros, o Coordenador-Chefe, os AHCs, o Coordenador de Web e o escritório Admin |
+| OAT Reports (todos os sites da OWbN) | Administradores do site, o Arquivista e a staff do Arquivista, o Coordenador-Chefe, os AHCs, o Coordenador de Web e o escritório Admin |
 | Details (o site do Arquivista) | Os mesmos |
 
 Jogadores e ASTs não têm relatórios.
@@ -29,7 +29,7 @@ Jogadores e ASTs não têm relatórios.
 - **Disciplinary Actions** e **DA by Level** - ações disciplinares, e quantas há em cada nível.
 - **Recent Activity** - os pedidos e as ações mais recentes.
 
-**Details** tem uma aba por lista: **All Characters**, **Active Only**, **By Region**, **By Chronicle**, **By Player**, **By Creature Type** e **By R&U Classification**. Cada aba exporta para CSV. Um Coordenador vê os itens que o escritório dele controla; **Show All** acrescenta os demais nos mesmos personagens.
+**Details** tem uma aba por lista: **All Characters**, **Active Only**, **By Region**, **By Chronicle**, **By Player**, **By Creature Type** e **By R&U Classification**. Cada aba exporta para CSV. Um Coordenador vê só os itens que o escritório dele controla.
 
 ## Tarefas comuns
 

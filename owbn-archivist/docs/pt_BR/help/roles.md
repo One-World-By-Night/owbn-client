@@ -18,13 +18,13 @@ Esta é uma página de referência; as outras páginas de ajuda do OAT apontam p
 | HST | Tudo o que um jogador pode. Fazer pedidos como staff para os personagens da sua crônica, e criar um personagem na sua crônica ao fazer o pedido. Ver os personagens da sua crônica e alterar todos os campos deles, inclusive a conta vinculada e a Seita. Incluir acessos. Revisar os pedidos que uma etapa do fluxo dá à staff da sua crônica. Ver os relatórios da sua crônica |
 | Staff (ST) ou CM | O mesmo que o HST, menos as revisões: as etapas do fluxo vão para o HST, e para o CM em Player Actions |
 | AST | Tudo o que um jogador pode. Fazer pedidos como staff para os personagens da sua crônica. Ver os personagens da sua crônica e alterar todos os campos deles, inclusive a conta vinculada e a Seita. Incluir acessos. Criar personagens na sua crônica. Sem revisões e sem relatórios |
-| Coordenador | Revisar os itens que uma etapa do fluxo dá ao seu escritório. Ver os personagens com acesso concedido ao seu escritório, começando pelos itens que o seu escritório controla (Show All acrescenta os demais). Alterar todos os campos nos NPCs do seu escritório. Criar personagens e NPCs de escritório. Ver os relatórios do seu escritório |
+| Coordenador | Revisar os itens que uma etapa do fluxo dá ao seu escritório. Ver os personagens com acesso concedido ao seu escritório e, neles, só os itens que o seu escritório controla. Alterar todos os campos nos NPCs do seu escritório. Criar personagens e NPCs de escritório. Ver os relatórios do seu escritório |
 | Subcoordenador | O mesmo que o Coordenador, menos criar personagens |
 | Arquivista (e o Subcoordenador do Arquivista) | Ver todos os personagens e alterar todos os campos deles. Revogar acessos. Agir nas etapas do Arquivista dos pedidos. Ver todos os relatórios |
 | AHC1, AHC2, Coordenador de Web | Ver todos os personagens e alterar todos os campos deles. Revogar acessos. Ver todos os relatórios na página Details do site do Arquivista |
 | Coordenador-Chefe | Ver todos os personagens, e todos os relatórios na página Details do site do Arquivista. Agir nas etapas que um fluxo dá ao Coordenador-Chefe, como as DAs globais. Os personagens ficam só leitura |
 | Staff do Arquivista | Ver todos os personagens e todos os relatórios, sem alterá-los |
-| Coordenador de Membros | Ver todos os relatórios |
+| Coordenador de Membros | Ver os relatórios do seu escritório em OAT Reports, como um Coordenador |
 | Administrador do site | Tudo, inclusive a configuração do próprio OAT no site do Arquivista: domínios, formulários, campos, etapas do fluxo, regras, a taxonomia de criaturas e as configurações |
 
 ## Tarefas comuns

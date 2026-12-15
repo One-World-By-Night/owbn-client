@@ -76,9 +76,9 @@ function owbn_gateway_oat_registry_character( $request ) {
 
     // Coordinator ownership filter — auth-oat.php calls wp_set_current_user(),
     // so owned_filter_context() resolves the gateway user's roles correctly.
-    $show_all = (bool) $request->get_param( 'show_all' );
+    // There is no Show All: a coordinator gets only the items their office owns, whatever the caller sends.
     $ctx = class_exists( 'OAT_REST_Registry' )
-        ? OAT_REST_Registry::owned_filter_context( $character, $show_all )
+        ? OAT_REST_Registry::owned_filter_context( $character )
         : array( 'apply' => false, 'genres' => array(), 'can_show_all' => false );
 
     // Serialize entries with meta.
@@ -134,8 +134,8 @@ function owbn_gateway_oat_registry_character( $request ) {
         'character'    => $character_data,
         'grants'       => $grants_data,
         'entries'      => $entries_data,
-        'can_show_all' => $ctx['can_show_all'],
-        'show_all'     => $show_all,
+        'can_show_all' => false,
+        'show_all'     => false,
     ) );
 }
 

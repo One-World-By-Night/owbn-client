@@ -41,8 +41,7 @@ O Arquivista e cada site da OWbN com o registro (chronicles, council, players) m
 - **Add Grant** - uma crônica ou escritório de Coordenador, uma data opcional em **Expires**, e **Add Grant**.
 - **Grant History** - acessos que expiraram ou foram encerrados.
 - **Custom Content Created** - conteúdo personalizado aprovado com este personagem como criador.
-- **Registry Entries** - todos os pedidos aprovados no personagem. Cada um abre com Entry ID, Domain, Form, Approving Authority, Regulation Level, o item, Status e data.
-- **Show All** (Coordenadores) - Registry Entries começa com os itens de R&U que o seu escritório controla; marque Show All para incluir os itens de outros Coordenadores.
+- **Registry Entries** - todos os pedidos aprovados no personagem. Cada um abre com Entry ID, Domain, Form, Approving Authority, Regulation Level, o item, Status e data. Um Coordenador vê só os itens que o escritório dele controla.
 
 Quando só o Status e as duas caixas de email cabem a você, a ficha mostra os outros dados como texto, uma lista de Status com Inactive e Shelved, uma caixa de Player Email e uma caixa de Character Email.
 
@@ -84,10 +83,6 @@ Quando só o Status e as duas caixas de email cabem a você, a ficha mostra os o
 1. Em **Add Grant**, procure a crônica ou o escritório de Coordenador.
 2. Preencha **Expires** se o acesso deve acabar em uma data.
 3. Clique em **Add Grant**.
-
-### Ver itens de outros Coordenadores (Coordenador)
-
-1. Marque **Show All** acima de Registry Entries.
 
 ## Bom saber
 

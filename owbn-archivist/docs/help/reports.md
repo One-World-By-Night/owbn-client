@@ -8,7 +8,7 @@ HSTs, staff and CMs see their own chronicles; Coordinators and Sub-Coordinators 
 
 | Report screen | Everything for |
 | --- | --- |
-| OAT Reports (every OWbN site) | Site admins, the Archivist and the Archivist's staff, the Membership Coordinator, the Head Coordinator, the AHCs, the Web Coordinator and the Admin office |
+| OAT Reports (every OWbN site) | Site admins, the Archivist and the Archivist's staff, the Head Coordinator, the AHCs, the Web Coordinator and the Admin office |
 | Details (the Archivist site) | The same |
 
 Players and ASTs have no reports.
@@ -29,7 +29,7 @@ Players and ASTs have no reports.
 - **Disciplinary Actions** and **DA by Level** - disciplinary actions, and how many at each level.
 - **Recent Activity** - the latest requests and actions.
 
-**Details** has a tab per list: **All Characters**, **Active Only**, **By Region**, **By Chronicle**, **By Player**, **By Creature Type** and **By R&U Classification**. Each tab exports to CSV. A Coordinator sees the items their office owns; **Show All** adds the rest on the same characters.
+**Details** has a tab per list: **All Characters**, **Active Only**, **By Region**, **By Chronicle**, **By Player**, **By Creature Type** and **By R&U Classification**. Each tab exports to CSV. A Coordinator sees only the items their office owns.
 
 ## Common tasks
 

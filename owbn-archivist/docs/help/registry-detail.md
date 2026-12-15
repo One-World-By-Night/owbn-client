@@ -41,8 +41,7 @@ Archivist and each OWbN site with the registry (chronicles, council, players) sh
 - **Add Grant** - a chronicle or Coordinator office, an optional **Expires** date, and **Add Grant**.
 - **Grant History** - grants that have expired or ended.
 - **Custom Content Created** - custom content approved with this character as its creator.
-- **Registry Entries** - every approved request on the character. Each opens to its Entry ID, Domain, Form, Approving Authority, Regulation Level, the item, Status and date.
-- **Show All** (Coordinators) - Registry Entries starts with the R&U items your office owns; tick Show All to include items other Coordinators own.
+- **Registry Entries** - every approved request on the character. Each opens to its Entry ID, Domain, Form, Approving Authority, Regulation Level, the item, Status and date. A Coordinator sees only the items their office owns.
 
 When only Status and the two email boxes are yours to change, the record shows its other details as text, a Status list of Inactive and Shelved, a Player Email box and a Character Email box.
 
@@ -84,10 +83,6 @@ When only Status and the two email boxes are yours to change, the record shows i
 1. In **Add Grant**, search for the chronicle or Coordinator office.
 2. Set **Expires** if the access should end on a date.
 3. Click **Add Grant**.
-
-### See items other Coordinators own (Coordinator)
-
-1. Tick **Show All** above Registry Entries.
 
 ## Things to know
 

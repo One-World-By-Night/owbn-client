@@ -2780,12 +2780,12 @@ function owc_oat_registry_search( $q ) {
 }
 
 /**
- * Fetch registry entries for one character.
+ * Fetch registry entries for one character. A coordinator gets only the items their office owns: there is no Show All.
  *
  * @param int $character_id
  * @return array|WP_Error
  */
-function owc_oat_get_character_registry( $character_id, $show_all = false ) {
+function owc_oat_get_character_registry( $character_id ) {
     if ( owc_oat_is_local() ) {
         $character = OAT_Character::find( $character_id );
         if ( ! $character ) {
@@ -2808,7 +2808,7 @@ function owc_oat_get_character_registry( $character_id, $show_all = false ) {
 
         // Apply the same coordinator ownership filter the REST endpoint uses.
         $ctx = class_exists( 'OAT_REST_Registry' )
-            ? OAT_REST_Registry::owned_filter_context( $character, $show_all )
+            ? OAT_REST_Registry::owned_filter_context( $character )
             : array( 'apply' => false, 'genres' => array(), 'can_show_all' => false );
 
         $out = array();
@@ -2832,13 +2832,12 @@ function owc_oat_get_character_registry( $character_id, $show_all = false ) {
             'character'    => $character,
             'grants'       => $grants,
             'entries'      => $out,
-            'can_show_all' => $ctx['can_show_all'],
-            'show_all'     => (bool) $show_all,
+            'can_show_all' => false,
+            'show_all'     => false,
         );
     }
 
-    $body = $show_all ? array( 'show_all' => 1 ) : array();
-    return owc_oat_request( 'registry/character/' . (int) $character_id, $body );
+    return owc_oat_request( 'registry/character/' . (int) $character_id, array() );
 }
 
 /**

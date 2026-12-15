@@ -36,7 +36,7 @@ A Coordinator Review se aprova sozinha na primeira verificação por hora depois
 
 ## Para Coordenadores
 
-Você vê os personagens com acesso concedido ao seu escritório. Na ficha de um personagem, Registry Entries começa com os itens que o seu escritório controla; **Show All** acrescenta os demais. Um item aprovado que o seu escritório controla concede ao escritório o acesso ao personagem.
+Você vê os personagens com acesso concedido ao seu escritório. Na ficha de um personagem, Registry Entries mostra só os itens que o seu escritório controla. Um item aprovado que o seu escritório controla concede ao escritório o acesso ao personagem.
 
 ## O que a aprovação faz
 

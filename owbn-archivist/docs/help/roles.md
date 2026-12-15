@@ -18,13 +18,13 @@ This is a reference page; the other OAT help pages link here. Your roles are set
 | HST | Everything a player can. Submit requests as staff for your chronicle's characters, and create a character in your chronicle while submitting. See your chronicle's characters and change every field on them, the linked account and the Sect included. Add grants. Review the requests a workflow step gives your chronicle's staff. See your chronicle's reports |
 | Staff (ST) or CM | The same as the HST, except reviews: workflow steps go to the HST, and to the CM on Player Actions |
 | AST | Everything a player can. Submit requests as staff for your chronicle's characters. See your chronicle's characters and change every field on them, the linked account and the Sect included. Add grants. Create characters in your chronicle. No reviews and no reports |
-| Coordinator | Review the items a workflow step gives your office. See the characters granted to your office, starting with the items your office owns (Show All adds the rest). Change every field on your office's NPCs. Create characters and office NPCs. See your office's reports |
+| Coordinator | Review the items a workflow step gives your office. See the characters granted to your office, and on them only the items your office owns. Change every field on your office's NPCs. Create characters and office NPCs. See your office's reports |
 | Sub-Coordinator | The same as the Coordinator, except creating characters |
 | Archivist (and the Archivist's Sub-Coordinator) | See every character and change every field on it. Revoke grants. Act on the Archivist steps of requests. See every report |
 | AHC1, AHC2, Web Coordinator | See every character and change every field on it. Revoke grants. See every report on the Archivist site's Details page |
 | Head Coordinator | See every character, and every report on the Archivist site's Details page. Act on the steps a workflow gives the Head Coordinator, such as global DAs. Characters stay read-only |
 | Archivist staff | See every character and every report, without changing them |
-| Membership Coordinator | See every report |
+| Membership Coordinator | See your office's reports on OAT Reports, as a Coordinator does |
 | Site admin | Everything, including OAT's own setup on the Archivist site: domains, forms, fields, workflow steps, rules, the creature taxonomy and settings |
 
 ## Common tasks

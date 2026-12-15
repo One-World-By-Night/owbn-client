@@ -36,7 +36,7 @@ Coordinator Review approves itself at the first hourly check after 14 days, once
 
 ## For Coordinators
 
-You see the characters granted to your office. On a character's record, Registry Entries starts with the items your office owns; **Show All** adds the rest. An approved item your office owns grants your office the character.
+You see the characters granted to your office. On a character's record, Registry Entries shows only the items your office owns. An approved item your office owns grants your office the character.
 
 ## What approval does
 
