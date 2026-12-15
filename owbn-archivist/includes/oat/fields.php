@@ -599,7 +599,9 @@ function owc_oat_render_field( $field, $value = '' ) {
 			echo '<div class="oat-field"' . $cond_attrs . '>';
 			echo '<div class="oat-field-label"><label for="' . $id . '">' . esc_html( $label ) . $req_star . '</label></div>';
 			echo '<div class="oat-field-content">';
-			echo '<div class="oat-rule-picker-wrap">';
+			// The R&U rules (also each extra character's): a rule may be picked more than once, each line saying which one.
+			$line_details = (bool) preg_match( '/^(x\d+_)?regulation_rules$/', (string) $key );
+			echo '<div class="oat-rule-picker-wrap"' . ( $line_details ? ' data-line-details="1"' : '' ) . '>';
 			echo '<input type="text" id="' . $id . '_search" class="oat-rule-search" placeholder="Search regulation rules..." autocomplete="off" />';
 			echo '<div id="' . $id . '_selected" class="oat-rule-selected"></div>';
 			// Hidden input holds JSON array of selected rule IDs.

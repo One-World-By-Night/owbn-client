@@ -75,34 +75,22 @@ function owc_oat_page_submit( $embedded = false ) {
                 $parsed_rules = array_map( 'absint', (array) $_POST['oat_rule_ids'] );
             }
 
-            // Batch split: if multiple rules on a character_lifecycle form, create one entry per rule.
-            $is_cl = ( $domain_slug === 'character_lifecycle' );
-            $do_split = $is_cl && count( $parsed_rules ) > 1;
-
-            $entries_to_create = array();
-            if ( $do_split ) {
-                foreach ( $parsed_rules as $rule ) {
-                    $entry_meta = $meta;
-                    // Set this entry's rules to just this one rule.
-                    foreach ( array( 'regulation_rules', 'ru_rules' ) as $rk ) {
-                        if ( isset( $entry_meta[ $rk ] ) ) {
-                            $entry_meta[ $rk ] = wp_json_encode( array( $rule ) );
-                        }
-                    }
-                    // Build item_description from the rule.
-                    if ( is_array( $rule ) && isset( $rule['text'] ) ) {
-                        $entry_meta['item_description'] = sanitize_text_field( $rule['text'] );
-                    } elseif ( is_numeric( $rule ) && class_exists( 'OAT_Regulation_Rule' ) ) {
-                        $rule_obj = OAT_Regulation_Rule::find( (int) $rule );
-                        if ( $rule_obj ) {
-                            $parts = array_filter( array( $rule_obj->category, $rule_obj->subcategory, $rule_obj->condition_name ) );
-                            $entry_meta['item_description'] = implode( ': ', $parts );
-                        }
-                    }
-                    $entries_to_create[] = array( 'meta' => $entry_meta, 'rules' => array( $rule ) );
+            // The rule picker's "which one" boxes are not a form field, so they are read from the post.
+            foreach ( array( 'regulation_rules', 'ru_rules' ) as $rk ) {
+                if ( isset( $_POST[ 'oat_meta_' . $rk . '_details' ] ) && ! isset( $meta[ $rk . '_details' ] ) ) {
+                    $meta[ $rk . '_details' ] = sanitize_textarea_field( wp_unslash( $_POST[ 'oat_meta_' . $rk . '_details' ] ) );
                 }
+            }
+
+            // A rule picked more than once needs each line to say which one; then one entry per rule on a character_lifecycle form.
+            $probe             = $meta;
+            $missing           = owc_oat_repeated_rule_without_detail( $parsed_rules, owc_oat_take_rule_details( $probe ) );
+            $entries_to_create = array();
+            if ( '' !== $missing ) {
+                /* translators: %s: what the regulation rule is about. */
+                $error = sprintf( __( '"%s" is picked more than once. In the box beside each one, say which one it is.', 'owbn-archivist' ), $missing );
             } else {
-                $entries_to_create[] = array( 'meta' => $meta, 'rules' => $parsed_rules );
+                $entries_to_create = owc_oat_lines_for_block( $domain_slug, $meta, $parsed_rules );
             }
 
             $created_ids = array();

@@ -17,7 +17,7 @@ On the website: the Archivist Submit page → Domain **Character Lifecycle** →
 | Chronicle | Yes | Search for the chronicle. |
 | Character Name | Yes | Search for an existing character or create a new one. |
 | Character Status | - | Pick one. Choices: Active, Dead, Inactive, Removed IC, Removed OOC. |
-| Regulation Rules | - | Select applicable regulation rules. |
+| Regulation Rules | - | Select applicable regulation rules. Each rule you pick has a box for which item it is (for example **Merit: Earth Feeder**). A rule can be picked more than once; then every one of its boxes must say which. |
 | Controlling Coordinator(s) | - | Automatically populated from selected regulation rules. |
 | Add another character | - | Adds a block with its own Character Name, Character Status and Regulation Rules, to file the same kind of request for another character in the same go. **Remove** drops a block. Up to 10 characters in all. |
 | Coordinators Who Must Approve | - | Tick every coordinator whose power, rule or item this uses (for example necromancy: the Giovanni Coordinator). Each one you tick must approve. A rule that doesn't say which coordinator also needs this; with nothing ticked it goes to the character's clan or sect coordinator. |
@@ -39,6 +39,12 @@ Submission → Staff Review (the chronicle's HST) → Coordinator Review, when a
 3. Tick **Coordinators Who Must Approve** once; it applies to every character.
 4. Click **Submit Request**. Each rule of each character becomes a line. Lines in the same chronicle with the same approvers open together as one request page; lines for another chronicle, or that go to another coordinator, are filed as their own requests.
 
+### File several items under one rule
+
+1. Pick the rule and type the first item in the box beside it (for example **Merit: Earth Feeder**).
+2. Pick the same rule again for the next item and type it in the new box. Repeat for each item.
+3. Click **Submit Request**. Each copy becomes its own line, described as the rule followed by what its box says.
+
 ### File it
 
 1. Open Submit a Request and pick **Character Lifecycle**, then **R&U Request**.
@@ -56,6 +62,7 @@ Submission → Staff Review (the chronicle's HST) → Coordinator Review, when a
 ## Troubleshooting
 
 - **"Submission failed. Please check the form and try again."** A required field is empty. Fill in every field marked Yes above.
+- **"... is picked more than once. In the box beside each one, say which one it is."** A rule is on the form more than once and one of its boxes is empty. Fill in every box beside that rule.
 
 ## Related
 

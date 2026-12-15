@@ -2299,7 +2299,7 @@ function owc_oat_resubmit_rule_ids( $value ) {
             $ids[] = (int) $item;
         }
     }
-    return $ids;
+    return array_values( array_unique( $ids ) );
 }
 
 /**
@@ -3046,6 +3046,8 @@ function owc_oat_js_i18n() {
         'rulePrefix'      => __( 'Rule #', 'owbn-archivist' ),
         'searchRules'     => __( 'Search rules or type free text, then press Enter...', 'owbn-archivist' ),
         'addPrefix'       => __( 'Add: ', 'owbn-archivist' ),
+        'ruleDetail'      => __( 'Which one? (optional)', 'owbn-archivist' ),
+        'ruleDetailNeeded' => __( 'Picked more than once: say which one', 'owbn-archivist' ),
         'notLinked'       => __( 'Not linked', 'owbn-archivist' ),
         'unlinkPending'   => __( 'Not linked (saved when you click Update Character)', 'owbn-archivist' ),
         'noAccounts'      => __( 'No account matches that.', 'owbn-archivist' ),

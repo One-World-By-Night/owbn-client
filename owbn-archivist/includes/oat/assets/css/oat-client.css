@@ -158,6 +158,18 @@
 .oat-rule-tag.oat-rule-freetext {
     /* Same style as linked rules */
 }
+.oat-rule-tag .oat-rule-detail {
+    width: 16em;
+    max-width: 100%;
+    margin: 0 0 0 4px;
+    padding: 1px 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    min-height: 0;
+}
+.oat-rule-tag.oat-rule-repeat .oat-rule-detail {
+    border-color: #b26200;
+}
 
 /* User picker (reassign/delegate) */
 .oat-user-picker {

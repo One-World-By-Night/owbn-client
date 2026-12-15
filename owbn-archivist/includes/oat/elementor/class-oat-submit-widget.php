@@ -359,7 +359,8 @@ class OWC_OAT_Submit_Widget extends Widget_Base
 				});
 				$scope.find('.oat-cchub-selected .oat-rule-tag, .oat-rule-selected .oat-rule-tag').each(function() {
 					var t = $.trim($(this).clone().children().remove().end().text());
-					if (t) { bits.push(t); }
+					var d = $.trim($(this).find('.oat-rule-detail').val() || '');
+					if (t) { bits.push(d ? t + ' — ' + d : t); }
 				});
 				var name = $.trim($scope.find('[name="oat_meta_content_name"]').val() || '');
 				if (name) { bits.push(name); }

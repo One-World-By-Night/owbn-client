@@ -527,8 +527,86 @@ function owc_oat_extract_extra_blocks( array &$meta ) {
 }
 
 /**
+ * The "which one" boxes the R&U rule picker sends beside its rules (a JSON array in the rules' order, "" where none), taken
+ * out of the values so they are never stored as a field of their own.
+ *
+ * @param array $meta The block's values; the details keys are removed.
+ * @return string[] One entry per rule, in order.
+ */
+function owc_oat_take_rule_details( array &$meta ) {
+    $details = array();
+    $found   = false;
+    foreach ( array( 'regulation_rules_details', 'ru_rules_details' ) as $k ) {
+        if ( ! array_key_exists( $k, $meta ) ) {
+            continue;
+        }
+        if ( ! $found ) {
+            $raw     = is_string( $meta[ $k ] ) ? json_decode( $meta[ $k ], true ) : $meta[ $k ];
+            $details = is_array( $raw ) ? array_values( $raw ) : array();
+            $found   = true;
+        }
+        unset( $meta[ $k ] );
+    }
+    $out = array();
+    foreach ( $details as $d ) {
+        $out[] = is_scalar( $d ) ? trim( mb_substr( sanitize_text_field( (string) $d ), 0, 150 ) ) : '';
+    }
+    return $out;
+}
+
+/**
+ * What a line filed under one regulation rule is about: "category: subcategory: condition", from the rule itself on
+ * archivist and from the cached rule list elsewhere.
+ *
+ * @param int $rule_id Rule id.
+ * @return string Empty when the rule is not found.
+ */
+function owc_oat_rule_item_description( $rule_id ) {
+    $rule_id = (int) $rule_id;
+    if ( class_exists( 'OAT_Regulation_Rule' ) ) {
+        $r = OAT_Regulation_Rule::find( $rule_id );
+        return $r ? implode( ': ', array_filter( array( $r->category, $r->subcategory, $r->condition_name ) ) ) : '';
+    }
+    $r = function_exists( 'owc_oat_find_cached_rule' ) ? owc_oat_find_cached_rule( $rule_id ) : null;
+    if ( ! is_array( $r ) ) {
+        return '';
+    }
+    return implode( ': ', array_filter( array( isset( $r['category'] ) ? $r['category'] : '', isset( $r['subcategory'] ) ? $r['subcategory'] : '', isset( $r['condition'] ) ? $r['condition'] : '' ) ) );
+}
+
+/**
+ * A rule picked more than once in one character's block where a line does not say which one: those lines could not be
+ * told apart.
+ *
+ * @param array    $parsed_rules The block's rules (ids, or free-text arrays).
+ * @param string[] $details      The block's "which one" boxes, same order.
+ * @return string What the rule is about, or '' when every repeated rule says which one.
+ */
+function owc_oat_repeated_rule_without_detail( array $parsed_rules, array $details ) {
+    $at = array();
+    foreach ( array_values( $parsed_rules ) as $i => $rule ) {
+        if ( is_numeric( $rule ) && (int) $rule > 0 ) {
+            $at[ (int) $rule ][] = $i;
+        }
+    }
+    foreach ( $at as $rule_id => $positions ) {
+        if ( count( $positions ) < 2 ) {
+            continue;
+        }
+        foreach ( $positions as $i ) {
+            if ( ! isset( $details[ $i ] ) || '' === $details[ $i ] ) {
+                $desc = owc_oat_rule_item_description( $rule_id );
+                return '' !== $desc ? $desc : sprintf( __( 'Rule #%d', 'owbn-archivist' ), $rule_id );
+            }
+        }
+    }
+    return '';
+}
+
+/**
  * The lines one character's block of the R&U form files: one per regulation rule picked (each with what it is about), or a
- * single line when there is one rule or none.
+ * single line when there is one rule or none. A rule may be picked more than once; what its "which one" box says is added
+ * to what that line is about ("rule — detail").
  *
  * @param string $domain       Domain slug.
  * @param array  $meta         The block's values (character, status, rules, and the shared ones).
@@ -536,11 +614,33 @@ function owc_oat_extract_extra_blocks( array &$meta ) {
  * @return array[] Lines: array( 'meta' => ..., 'rules' => ... ).
  */
 function owc_oat_lines_for_block( $domain, array $meta, array $parsed_rules ) {
+    $details      = owc_oat_take_rule_details( $meta );
+    $parsed_rules = array_values( $parsed_rules );
+    $about        = function ( $rule, $i ) use ( $details ) {
+        $detail = isset( $details[ $i ] ) ? $details[ $i ] : '';
+        if ( '' === $detail && ! class_exists( 'OAT_Regulation_Rule' ) ) {
+            return '';
+        }
+        $desc = owc_oat_rule_item_description( (int) $rule );
+        if ( '' === $detail ) {
+            return $desc;
+        }
+        return ( '' !== $desc ? $desc : sprintf( __( 'Rule #%d', 'owbn-archivist' ), (int) $rule ) ) . ' — ' . $detail;
+    };
     if ( 'character_lifecycle' !== $domain || count( $parsed_rules ) < 2 ) {
-        return array( array( 'meta' => $meta, 'rules' => $parsed_rules ) );
+        // One line: what its one rule's box says goes on what the line is about.
+        if ( 'character_lifecycle' === $domain && 1 === count( $parsed_rules ) && is_numeric( $parsed_rules[0] ) && ! empty( $details[0] ) ) {
+            $meta['item_description'] = $about( $parsed_rules[0], 0 );
+        }
+        // One request holds each rule once.
+        $once = array();
+        foreach ( $parsed_rules as $rule ) {
+            $once[ is_numeric( $rule ) ? 'r' . (int) $rule : 't' . md5( wp_json_encode( $rule ) ) ] = $rule;
+        }
+        return array( array( 'meta' => $meta, 'rules' => array_values( $once ) ) );
     }
     $lines = array();
-    foreach ( $parsed_rules as $rule ) {
+    foreach ( $parsed_rules as $i => $rule ) {
         $entry_meta = $meta;
         foreach ( array( 'regulation_rules', 'ru_rules' ) as $rk ) {
             if ( isset( $entry_meta[ $rk ] ) ) {
@@ -550,11 +650,10 @@ function owc_oat_lines_for_block( $domain, array $meta, array $parsed_rules ) {
         // Build item_description from the rule.
         if ( is_array( $rule ) && isset( $rule['text'] ) ) {
             $entry_meta['item_description'] = sanitize_text_field( $rule['text'] );
-        } elseif ( is_numeric( $rule ) && class_exists( 'OAT_Regulation_Rule' ) ) {
-            $rule_obj = OAT_Regulation_Rule::find( (int) $rule );
-            if ( $rule_obj ) {
-                $parts = array_filter( array( $rule_obj->category, $rule_obj->subcategory, $rule_obj->condition_name ) );
-                $entry_meta['item_description'] = implode( ': ', $parts );
+        } elseif ( is_numeric( $rule ) ) {
+            $desc = $about( $rule, $i );
+            if ( '' !== $desc ) {
+                $entry_meta['item_description'] = $desc;
             }
         }
         $lines[] = array( 'meta' => $entry_meta, 'rules' => array( $rule ) );
@@ -641,6 +740,14 @@ function owc_oat_ajax_submit_entry_frontend() {
         }
     }
 
+    // A rule picked more than once needs each line to say which one.
+    $probe   = $meta;
+    $missing = owc_oat_repeated_rule_without_detail( $parsed_rules, owc_oat_take_rule_details( $probe ) );
+    if ( '' !== $missing ) {
+        /* translators: %s: what the regulation rule is about. */
+        wp_send_json_error( sprintf( __( '"%s" is picked more than once. In the box beside each one, say which one it is.', 'owbn-archivist' ), $missing ) );
+    }
+
     // Batch split: character_lifecycle with multiple rules → one entry per rule.
     $batches = owc_oat_lines_for_block( $domain, $meta, $parsed_rules );
 
@@ -673,6 +780,15 @@ function owc_oat_ajax_submit_entry_frontend() {
             $block_meta['chronicle_slug'] = (string) $block['chronicle_slug'];
         }
         $block_meta['regulation_rules'] = wp_json_encode( $block_rules );
+        // This character's own "which one" boxes, not the first character's.
+        unset( $block_meta['ru_rules_details'] );
+        $block_meta['regulation_rules_details'] = isset( $block['regulation_rules_details'] ) ? $block['regulation_rules_details'] : '[]';
+        $probe   = $block_meta;
+        $missing = owc_oat_repeated_rule_without_detail( $block_rules, owc_oat_take_rule_details( $probe ) );
+        if ( '' !== $missing ) {
+            /* translators: %s: what the regulation rule is about. */
+            wp_send_json_error( sprintf( __( '"%s" is picked more than once. In the box beside each one, say which one it is.', 'owbn-archivist' ), $missing ) );
+        }
         // The form's own value comes from the first character's rules; this character's rules decide for its lines.
         $block_meta['requires_coord'] = owc_oat_rules_require_coordinator( $block_rules, $pc_npc ) ? '1' : '0';
         $batches = array_merge( $batches, owc_oat_lines_for_block( $domain, $block_meta, $block_rules ) );

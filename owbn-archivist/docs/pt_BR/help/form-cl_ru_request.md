@@ -17,7 +17,7 @@ No site: a página Archivist Submit → Domain **Character Lifecycle** → Form 
 | Chronicle | Sim | Procure a crônica. |
 | Character Name | Sim | Procure um personagem que já existe ou crie um novo. |
 | Character Status | - | Escolha um. Opções: Active, Dead, Inactive, Removed IC, Removed OOC. |
-| Regulation Rules | - | Escolha as regras de regulamentação que se aplicam. |
+| Regulation Rules | - | Escolha as regras de regulamentação que se aplicam. Cada regra escolhida tem uma caixa para dizer qual item é (por exemplo **Merit: Earth Feeder**). Uma regra pode ser escolhida mais de uma vez; aí todas as caixas dela precisam dizer qual. |
 | Controlling Coordinator(s) | - | Preenchido sozinho a partir das regras escolhidas. |
 | Add another character | - | Adiciona um bloco com Character Name, Character Status e Regulation Rules próprios, para registrar o mesmo tipo de pedido para outro personagem de uma vez. **Remove** tira um bloco. Até 10 personagens no total. |
 | Coordinators Who Must Approve | - | Marque cada coordenador cujo poder, regra ou item isto usa (por exemplo, necromancia: o Coordenador Giovanni). Cada um que você marcar precisa aprovar. Uma regra que não diz qual coordenador também precisa disso; sem nada marcado, vai para o coordenador do clã ou da seita do personagem. |
@@ -39,6 +39,12 @@ Submission → Staff Review (o HST da crônica) → Coordinator Review, quando u
 3. Marque **Coordinators Who Must Approve** uma vez; vale para todos os personagens.
 4. Clique em **Submit Request**. Cada regra de cada personagem vira uma linha. As linhas da mesma crônica com os mesmos aprovadores abrem juntas como uma só página de pedido; as linhas de outra crônica, ou que vão para outro coordenador, são registradas como pedidos separados.
 
+### Registrar vários itens sob uma mesma regra
+
+1. Escolha a regra e escreva o primeiro item na caixa ao lado (por exemplo **Merit: Earth Feeder**).
+2. Escolha a mesma regra de novo para o próximo item e escreva-o na caixa nova. Repita para cada item.
+3. Clique em **Submit Request**. Cada cópia vira uma linha própria, descrita como a regra seguida do que a caixa dela diz.
+
 ### Registrar
 
 1. Abra Fazer um Pedido e escolha **Character Lifecycle**, depois **R&U Request**.
@@ -56,6 +62,7 @@ Submission → Staff Review (o HST da crônica) → Coordinator Review, quando u
 ## Solução de problemas
 
 - **"Submission failed. Please check the form and try again."** Um campo obrigatório está vazio. Preencha todos os campos marcados com Sim acima.
+- **"... is picked more than once. In the box beside each one, say which one it is."** Uma regra está no formulário mais de uma vez e uma das caixas dela está vazia. Preencha todas as caixas ao lado dessa regra.
 
 ## Relacionados
 
