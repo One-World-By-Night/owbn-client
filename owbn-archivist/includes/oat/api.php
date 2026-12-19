@@ -1002,7 +1002,7 @@ function owc_oat_submit( $data ) {
             }
 
             // Set regulation meta from rules.
-            owc_oat_set_regulation_meta( $entry_id, $data['rules'] );
+            owc_oat_set_regulation_meta( $entry_id, $data['rules'], isset( $meta['pc_npc'] ) ? (string) $meta['pc_npc'] : '' );
             owc_oat_apply_rule_coord_flag( $entry_id, $data['rules'], $meta );
         }
 
@@ -1939,10 +1939,43 @@ function owc_oat_capability_inbox_entries( $user_id, $domain_filter = '' ) {
 }
 
 /**
- * The coordinators named on a form under "Coordinators Who Must Approve" make the request need a coordinator, and a request that
- * needs one must have someone to ask: the offices named, the offices of the rules chosen, or the character's clan or sect
- * coordinator. When none can be found and the form offers the list, the filer is asked to tick one. The form's own values are
- * saved by the submit action later, so what it will save (requires_coord, the named offices) is set in $meta here as well.
+ * Whether every rule chosen on a request is only a notice for its character: the rule's NPC level for an NPC (when it has one),
+ * else its PC level, is coordinator_notify. Such a request needs no coordinator's approval. A rule that is not found, a free-text
+ * rule, or a request with no rule at all does not count, so "no rule" is never taken for "only notices".
+ *
+ * @param array  $rule_ids Rule ids as submitted (free-text entries are arrays and are ignored).
+ * @param string $pc_npc   'pc' or 'npc'.
+ * @return bool
+ */
+function owc_oat_rules_notice_only( $rule_ids, $pc_npc ) {
+    if ( ! class_exists( 'OAT_Regulation_Rule' ) ) {
+        return false;
+    }
+    $seen = 0;
+    foreach ( (array) $rule_ids as $rid ) {
+        $rid = is_numeric( $rid ) ? absint( $rid ) : 0;
+        if ( ! $rid ) {
+            continue;
+        }
+        $rule = OAT_Regulation_Rule::find( $rid );
+        if ( ! $rule || empty( $rule->genre ) ) {
+            continue;
+        }
+        $level = ( 'npc' === $pc_npc && ! empty( $rule->npc_level ) ) ? $rule->npc_level : $rule->pc_level;
+        if ( 'coordinator_notify' !== $level ) {
+            return false;
+        }
+        $seen++;
+    }
+    return $seen > 0;
+}
+
+/**
+ * The coordinators named on a form under "Coordinators Who Must Approve" make the request need a coordinator (unless every rule
+ * chosen is only a notice for the character, see owc_oat_rules_notice_only()), and a request that needs one must have someone to
+ * ask: the offices the filer ticked, or the offices the rules chosen name or call for (a rule worded "Appropriate Clan Coordinator"
+ * means the character's clan office). The character's clan or sect coordinator is never guessed when the rules are silent. When
+ * none can be found and the form offers the list, the filer is asked to tick one. The form's own values are saved by the submit action later, so what it will save (requires_coord, the named offices) is set in $meta here as well.
  *
  * @param int    $entry_id  The new entry.
  * @param array  $meta      The values being submitted, changed here.
@@ -1967,12 +2000,23 @@ function owc_oat_apply_involved_coordinators( $entry_id, array &$meta, $form_slu
     }
     if ( $named ) {
         $meta['involved_coordinators'] = wp_json_encode( $named );
-        $meta['requires_coord']        = '1';
         OAT_Entry_Meta::set( $entry_id, 'involved_coordinators', $meta['involved_coordinators'] );
-        OAT_Entry_Meta::set( $entry_id, 'requires_coord', '1' );
-        if ( '' === (string) OAT_Entry_Meta::get( $entry_id, 'regulation_level' ) && empty( $meta['regulation_level'] ) ) {
-            $meta['regulation_level'] = 'coordinator_approval';
-            OAT_Entry_Meta::set( $entry_id, 'regulation_level', 'coordinator_approval' );
+        // A request whose every rule is only a notice for its character needs no approval: the offices ticked are told of it at
+        // final approval (OAT_Coordinator_Notice) and do not have to approve. Any other request needs each office ticked.
+        $kind     = isset( $meta['pc_npc'] ) ? (string) $meta['pc_npc'] : (string) OAT_Entry_Meta::get( $entry_id, 'pc_npc' );
+        $rule_ids = array();
+        if ( class_exists( 'OAT_Entry_Rule' ) ) {
+            foreach ( (array) OAT_Entry_Rule::for_entry( (int) $entry_id ) as $linked_rule ) {
+                $rule_ids[] = (int) $linked_rule->id;
+            }
+        }
+        if ( ! owc_oat_rules_notice_only( $rule_ids, 'npc' === $kind ? 'npc' : 'pc' ) ) {
+            $meta['requires_coord'] = '1';
+            OAT_Entry_Meta::set( $entry_id, 'requires_coord', '1' );
+            if ( '' === (string) OAT_Entry_Meta::get( $entry_id, 'regulation_level' ) && empty( $meta['regulation_level'] ) ) {
+                $meta['regulation_level'] = 'coordinator_approval';
+                OAT_Entry_Meta::set( $entry_id, 'regulation_level', 'coordinator_approval' );
+            }
         }
     } elseif ( isset( $meta['involved_coordinators'] ) ) {
         unset( $meta['involved_coordinators'] );
@@ -1988,8 +2032,16 @@ function owc_oat_apply_involved_coordinators( $entry_id, array &$meta, $form_slu
         }
     }
     $entry = OAT_Entry::find( $entry_id );
-    if ( $entry && ! OAT_Workflow_Engine::coordinator_offices( $entry ) ) {
-        return new WP_Error( 'oat_coordinator_required', __( 'Tick the coordinator(s) who must approve this under "Coordinators Who Must Approve". The rules you chose do not say which coordinator, and there is no character to take a clan or sect coordinator from.', 'owbn-archivist' ) );
+    // A request goes to a coordinator only when the bylaw calls for one (a rule that names an office, or asks for the character's clan
+    // or sect coordinator) or the filer ticks one. A character's clan or sect coordinator is never guessed when the rule is silent:
+    // the filer must pick. An older toolkit without the helper keeps the old guess.
+    if ( $entry ) {
+        $called = method_exists( 'OAT_Workflow_Engine', 'directly_called_offices' )
+            ? OAT_Workflow_Engine::directly_called_offices( $entry )
+            : OAT_Workflow_Engine::coordinator_offices( $entry );
+        if ( ! $called ) {
+            return new WP_Error( 'oat_coordinator_required', __( 'The rules you chose do not say which coordinator must approve this. Tick the coordinator(s) under "Coordinators Who Must Approve"; the character\'s clan or sect coordinator is used only when a rule calls for it.', 'owbn-archivist' ) );
+        }
     }
     return true;
 }
@@ -2061,17 +2113,19 @@ function owc_oat_form_offers_field( $form_slug, $field_key ) {
  *
  * Determines requires_coord and regulation_level from highest rule priority.
  *
- * @param int   $entry_id
- * @param array $rule_ids
+ * @param int    $entry_id
+ * @param array  $rule_ids
+ * @param string $pc_npc   The request's PC/NPC type as submitted, when it is not saved on the request yet (the entry's own value is used otherwise).
  * @return void
  */
-function owc_oat_set_regulation_meta( $entry_id, $rule_ids ) {
+function owc_oat_set_regulation_meta( $entry_id, $rule_ids, $pc_npc = '' ) {
     $requires_coord = '0';
     $regulation_level = '';
 
-    // D3: Use pc_level or npc_level based on character's PC/NPC type.
-    $pc_npc = 'pc';
-    if ( class_exists( 'OAT_Entry_Meta' ) ) {
+    // D3: Use pc_level or npc_level based on character's PC/NPC type. The submit action saves the form's values later, so on a new
+    // request the type comes from what was submitted; without it every request was read at its PC level.
+    $pc_npc = 'npc' === strtolower( trim( (string) $pc_npc ) ) ? 'npc' : 'pc';
+    if ( 'npc' !== $pc_npc && class_exists( 'OAT_Entry_Meta' ) ) {
         $stored = OAT_Entry_Meta::get( $entry_id, 'pc_npc' );
         if ( $stored ) {
             $pc_npc = $stored;
@@ -2345,10 +2399,6 @@ function owc_oat_resubmit_full_meta( $entry_id, array $changes ) {
     if ( isset( $changes['involved_coordinators'] ) ) {
         $meta['involved_coordinators'] = wp_slash( $named ? wp_json_encode( array_values( $named ) ) : '[]' );
     }
-    if ( $named ) {
-        $meta['requires_coord'] = '1';
-        return $meta;
-    }
     $rule_ids = array();
     foreach ( array( 'regulation_rules', 'ru_rules' ) as $rk ) {
         if ( isset( $meta[ $rk ] ) ) {
@@ -2357,6 +2407,11 @@ function owc_oat_resubmit_full_meta( $entry_id, array $changes ) {
         }
     }
     $pc_npc = isset( $meta['pc_npc'] ) ? (string) wp_unslash( $meta['pc_npc'] ) : '';
+    // Offices ticked force approval, except on a request whose every rule is only a notice for its character.
+    if ( $named && ! ( $rule_ids && owc_oat_rules_notice_only( $rule_ids, 'npc' === $pc_npc ? 'npc' : 'pc' ) ) ) {
+        $meta['requires_coord'] = '1';
+        return $meta;
+    }
     $meta['requires_coord'] = ( $rule_ids && function_exists( 'owc_oat_rules_require_coordinator' ) && owc_oat_rules_require_coordinator( $rule_ids, 'npc' === $pc_npc ? 'npc' : 'pc' ) ) ? '1' : '0';
     return $meta;
 }

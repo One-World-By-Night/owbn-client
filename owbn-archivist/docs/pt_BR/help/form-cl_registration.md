@@ -19,7 +19,7 @@ No site: a página Archivist Submit → Domain **Character Lifecycle** → Form 
 | Character Status | - | Escolha um. Opções: Active, Dead, Inactive, Removed IC, Removed OOC. |
 | Regulation Rules | - | Escolha as regras de regulamentação que se aplicam. |
 | Controlling Coordinator(s) | - | Preenchido sozinho a partir das regras escolhidas. |
-| Coordinators Who Must Approve | - | Marque cada coordenador cujo poder, regra ou item isto usa (por exemplo, necromancia: o Coordenador Giovanni). Cada um que você marcar precisa aprovar. Uma regra que não diz qual coordenador também precisa disso; sem nada marcado, vai para o coordenador do clã ou da seita do personagem. |
+| Coordinators Who Must Approve | - | Marque cada coordenador cujo poder, regra ou item isto usa (por exemplo, necromancia: o Coordenador Giovanni). Cada um que você marcar precisa aprovar, a menos que toda regra escolhida seja só um aviso para o personagem (como um Reputation Merit em um NPC): nesse caso o escritório marcado é avisado quando o pedido é aprovado e não precisa aprovar. Uma regra que não diz qual coordenador também precisa disso: nada é presumido a partir do personagem, então com nada marcado o pedido é recusado até você marcar um. Uma regra que pede o coordenador do clã ou da seita do personagem vai para ele sozinha. |
 
 O formulário preenche **Submitted By** e o seu email a partir da sua conta.
 

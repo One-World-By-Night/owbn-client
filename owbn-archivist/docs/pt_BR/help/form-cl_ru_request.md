@@ -20,7 +20,7 @@ No site: a página Archivist Submit → Domain **Character Lifecycle** → Form 
 | Regulation Rules | - | Escolha as regras de regulamentação que se aplicam. Cada regra escolhida tem uma caixa para dizer qual item é (por exemplo **Merit: Earth Feeder**). Uma regra pode ser escolhida mais de uma vez; aí todas as caixas dela precisam dizer qual. |
 | Controlling Coordinator(s) | - | Preenchido sozinho a partir das regras escolhidas. |
 | Add another character | - | Adiciona um bloco com Character Name, Character Status e Regulation Rules próprios, para registrar o mesmo tipo de pedido para outro personagem de uma vez. **Remove** tira um bloco. Até 10 personagens no total. |
-| Coordinators Who Must Approve | - | Marque cada coordenador cujo poder, regra ou item isto usa (por exemplo, necromancia: o Coordenador Giovanni). Cada um que você marcar precisa aprovar. Uma regra que não diz qual coordenador também precisa disso; sem nada marcado, vai para o coordenador do clã ou da seita do personagem. |
+| Coordinators Who Must Approve | - | Marque cada coordenador cujo poder, regra ou item isto usa (por exemplo, necromancia: o Coordenador Giovanni). Cada um que você marcar precisa aprovar, a menos que toda regra escolhida seja só um aviso para o personagem (como um Reputation Merit em um NPC): nesse caso o escritório marcado é avisado quando o pedido é aprovado e não precisa aprovar. Uma regra que não diz qual coordenador também precisa disso: nada é presumido a partir do personagem, então com nada marcado o pedido é recusado até você marcar um. Uma regra que pede o coordenador do clã ou da seita do personagem vai para ele sozinha. |
 
 O formulário preenche **Submitted By** e o seu email a partir da sua conta.
 
@@ -57,7 +57,7 @@ Submission → Staff Review (o HST da crônica) → Coordinator Review, quando u
 - Uma regra marcada como Elevated quer dizer que um Coordenador precisa agir; o pedido não se aprova sozinho.
 - **Vários personagens.** Cada personagem extra pega a própria crônica do personagem que você escolhe, então um pedido pode cobrir personagens de crônicas diferentes. Cada uma dessas linhas vai para o HST da própria crônica.
 - **Várias regras, uma página de pedido.** Cada regra que você escolhe vira uma linha: o próprio pedido e, depois de aprovado, a própria entrada no personagem. As linhas que têm os mesmos aprovadores abrem juntas numa só página, onde quem revisa pode aprovar todas de uma vez ou vetar uma linha. Uma linha que vai para outro Coordenador é registrada como um pedido separado.
-- Marque em **Coordinators Who Must Approve** todo coordenador cujo poder, regra ou item o pedido usa; cada um precisa aprovar antes de o pedido seguir. Uma regra que não diz qual coordenador (como "Appropriate Coordinator") vai para o coordenador do clã ou da seita do personagem, a menos que você marque um.
+- Marque em **Coordinators Who Must Approve** todo coordenador cujo poder, regra ou item o pedido usa; cada um precisa aprovar antes de o pedido seguir, a menos que toda regra escolhida seja só um aviso para o personagem (como um Reputation Merit em um NPC): nesse caso o escritório só é avisado depois da aprovação. Uma regra que não diz qual coordenador (como "Appropriate Coordinator") nunca vai para o coordenador do clã ou da seita do personagem por suposição: você precisa marcar um. Só uma regra que pede o coordenador do clã ou da seita vai para ele sozinha.
 
 ## Solução de problemas
 

@@ -20,7 +20,7 @@ On the website: the Archivist Submit page → Domain **Character Lifecycle** →
 | Regulation Rules | - | Select applicable regulation rules. Each rule you pick has a box for which item it is (for example **Merit: Earth Feeder**). A rule can be picked more than once; then every one of its boxes must say which. |
 | Controlling Coordinator(s) | - | Automatically populated from selected regulation rules. |
 | Add another character | - | Adds a block with its own Character Name, Character Status and Regulation Rules, to file the same kind of request for another character in the same go. **Remove** drops a block. Up to 10 characters in all. |
-| Coordinators Who Must Approve | - | Tick every coordinator whose power, rule or item this uses (for example necromancy: the Giovanni Coordinator). Each one you tick must approve. A rule that doesn't say which coordinator also needs this; with nothing ticked it goes to the character's clan or sect coordinator. |
+| Coordinators Who Must Approve | - | Tick every coordinator whose power, rule or item this uses (for example necromancy: the Giovanni Coordinator). Each one you tick must approve, unless every rule you picked is only a notice for the character (such as a Reputation Merit on an NPC): then the office you tick is told when the request is approved and does not have to approve. A rule that doesn't say which coordinator also needs this: nothing is guessed from the character, so with nothing ticked the request is refused until you tick one. A rule that asks for the character's clan or sect coordinator goes there on its own. |
 
 The form fills in **Submitted By** and your email from your account.
 
@@ -57,7 +57,7 @@ Submission → Staff Review (the chronicle's HST) → Coordinator Review, when a
 - A rule marked Elevated means a Coordinator must act; the request won't approve itself.
 - **Several characters.** Each extra character takes its own chronicle from the character you pick, so one request can cover characters in different chronicles. Each of those lines goes to its own chronicle's HST.
 - **Several rules, one request page.** Each rule you pick becomes its own line: its own request and, once approved, its own entry on the character. Lines that have the same approvers open together on one page, where a reviewer can approve every line at once or veto a single line. A line that goes to a different Coordinator is filed as a separate request.
-- Tick every coordinator whose power, rule or item the request uses under **Coordinators Who Must Approve**; each one must approve before it moves on. A rule that doesn't say which coordinator (such as "Appropriate Coordinator") goes to the character's clan or sect coordinator unless you tick one.
+- Tick every coordinator whose power, rule or item the request uses under **Coordinators Who Must Approve**; each one must approve before it moves on, unless every rule you picked is only a notice for the character (such as a Reputation Merit on an NPC), when the office is only told once it is approved. A rule that doesn't say which coordinator (such as "Appropriate Coordinator") is never sent to the character's clan or sect coordinator by guesswork: you must tick one. Only a rule that asks for the clan or sect coordinator goes there on its own.
 
 ## Troubleshooting
 

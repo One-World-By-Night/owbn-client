@@ -19,7 +19,7 @@ On the website: the Archivist Submit page → Domain **Character Lifecycle** →
 | Character Status | - | Pick one. Choices: Active, Dead, Inactive, Removed IC, Removed OOC. |
 | Regulation Rules | - | Select applicable regulation rules. |
 | Controlling Coordinator(s) | - | Automatically populated from selected regulation rules. |
-| Coordinators Who Must Approve | - | Tick every coordinator whose power, rule or item this uses (for example necromancy: the Giovanni Coordinator). Each one you tick must approve. A rule that doesn't say which coordinator also needs this; with nothing ticked it goes to the character's clan or sect coordinator. |
+| Coordinators Who Must Approve | - | Tick every coordinator whose power, rule or item this uses (for example necromancy: the Giovanni Coordinator). Each one you tick must approve, unless every rule you picked is only a notice for the character (such as a Reputation Merit on an NPC): then the office you tick is told when the request is approved and does not have to approve. A rule that doesn't say which coordinator also needs this: nothing is guessed from the character, so with nothing ticked the request is refused until you tick one. A rule that asks for the character's clan or sect coordinator goes there on its own. |
 
 The form fills in **Submitted By** and your email from your account.
 
