@@ -111,6 +111,7 @@ When only Status and the two email boxes are yours to change, the record shows i
 ## Related
 
 - [Archivist Registry](registry.md)
+- [Merge Characters](admin-merge-characters.md)
 - [Submit a Request](submit.md)
 - [Who Can Do What](roles.md)
 - [Archivist Guide](../admin-guide.md#characters-and-the-registry)

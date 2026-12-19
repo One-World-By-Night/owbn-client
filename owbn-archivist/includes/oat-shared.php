@@ -682,7 +682,7 @@ if ( ! function_exists( 'owc_oat_link_characters_to_new_account' ) ) :
 		}
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare(
-			"UPDATE {$wpdb->prefix}oat_characters SET wp_user_id = %d, updated_at = %d WHERE pc_npc = 'pc' AND player_email = %s AND ( wp_user_id IS NULL OR wp_user_id = 0 )",
+			"UPDATE {$wpdb->prefix}oat_characters SET wp_user_id = %d, updated_at = %d WHERE merged_into_id IS NULL AND pc_npc = 'pc' AND player_email = %s AND ( wp_user_id IS NULL OR wp_user_id = 0 )",
 			(int) $user->ID,
 			time(),
 			$user->user_email
@@ -900,7 +900,7 @@ if ( ! function_exists( 'owc_oat_search_characters_for_user' ) ) :
 		}
 		// 'coordinator' and 'archivist' scopes have no filter — all characters.
 
-		$sql  = "SELECT uuid, character_name, chronicle_slug, player_name, pc_npc FROM {$table} WHERE character_name LIKE %s{$where_extra} ORDER BY character_name ASC LIMIT 15";
+		$sql  = "SELECT uuid, character_name, chronicle_slug, player_name, pc_npc FROM {$table} WHERE merged_into_id IS NULL AND character_name LIKE %s{$where_extra} ORDER BY character_name ASC LIMIT 15";
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $prepare_args ) );
 
 		$results = array();
@@ -1133,7 +1133,7 @@ if ( ! function_exists( 'owc_oat_unconnected_email_matches' ) ) :
 		$t = $wpdb->prefix . 'oat_characters';
 		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
 			"SELECT c.id FROM {$t} c
-			  WHERE c.id <> %d AND LOWER(TRIM(c.pc_npc)) = 'pc' AND LOWER(TRIM(c.player_email)) = %s
+			  WHERE c.id <> %d AND c.merged_into_id IS NULL AND LOWER(TRIM(c.pc_npc)) = 'pc' AND LOWER(TRIM(c.player_email)) = %s
 			    AND ( c.wp_user_id IS NULL OR c.wp_user_id = 0
 			          OR NOT EXISTS ( SELECT 1 FROM {$wpdb->users} u WHERE u.ID = c.wp_user_id ) )
 			  ORDER BY c.id",

@@ -2791,6 +2791,8 @@ function owc_oat_get_character_registry( $character_id ) {
         if ( ! $character ) {
             return new WP_Error( 'not_found', 'Character not found.' );
         }
+        // An id that was merged into another character answers as that character (its requests and grants are there now).
+        $character_id = (int) $character->id;
 
         // Authorization: local mode must enforce the SAME per-character view gate
         // the REST endpoint applies (archivist / owner / staff-grant / coordinator-grant).
@@ -2852,6 +2854,7 @@ function owc_oat_get_public_registry( $character_id ) {
         if ( ! $character ) {
             return new WP_Error( 'not_found', 'Character not found.' );
         }
+        $character_id = (int) $character->id;
 
         return array(
             'character_id'   => $character_id,
@@ -2882,6 +2885,7 @@ function owc_oat_grant_access( $character_id, $grant_type, $grant_value, $expire
         if ( ! $character ) {
             return new WP_Error( 'not_found', 'Character not found.', array( 'status' => 404 ) );
         }
+        $character_id = (int) $character->id; // a grant belongs on the character, not on a merged duplicate of it
         if ( ! class_exists( 'OAT_REST_Registry' )
             || ! method_exists( 'OAT_REST_Registry', 'can_manage_grants' )
             || ! OAT_REST_Registry::can_manage_grants( $character )
@@ -2931,6 +2935,7 @@ function owc_oat_update_character( $character_id, $data ) {
         if ( ! $character ) {
             return new WP_Error( 'not_found', 'Character not found.' );
         }
+        $character_id = (int) $character->id;
 
         $result = OAT_Character::update( $character_id, $data );
         if ( ! $result ) {

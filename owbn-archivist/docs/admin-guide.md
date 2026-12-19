@@ -20,6 +20,7 @@ A setting that names a field, a value or a step that doesn't exist fails silentl
 - A PC created for a player with no account yet links itself the first time that person's account reaches the Archivist site.
 - A clan that isn't on its Sect's list is a Sect Defector; the record keeps it and marks it. The lists are the [Creature Taxonomy](help/admin-taxonomy.md).
 - Grants decide which chronicles and Coordinator offices see a character. Approving an item an office owns grants that office.
+- Two records of one character (a second one an approval created, a repeated entry) are joined on [Merge Characters](help/admin-merge-characters.md). The duplicate stays as an alias of the kept record, and a merge can be undone.
 
 ## Accounts
 

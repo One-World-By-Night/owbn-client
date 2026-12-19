@@ -63,6 +63,8 @@ function owbn_gateway_oat_registry_character( $request ) {
             'not_found', 'Character not found.', array( 'status' => 404 )
         ) );
     }
+    // An id that was merged into another character answers as that character (its requests and grants are there now).
+    $character_id = (int) $character->id;
 
     // Per-character view gate for the gateway user, the same one the local path applies.
     if ( ! class_exists( 'OAT_REST_Registry' ) || ! OAT_REST_Registry::can_view_character( $character ) ) {
@@ -155,6 +157,7 @@ function owbn_gateway_oat_registry_public( $request ) {
             'not_found', 'Character not found.', array( 'status' => 404 )
         ) );
     }
+    $character_id = (int) $character->id;
 
     return owbn_gateway_respond( array(
         'character_id'   => $character_id,
@@ -238,6 +241,7 @@ function owbn_gateway_oat_registry_update_character( $request ) {
             'not_found', 'Character not found.', array( 'status' => 404 )
         ) );
     }
+    $character_id = (int) $character->id; // an edit meant for a merged duplicate lands on the character it was merged into
 
     // Edit rights of the gateway user: the same rule as the character screen (full, status, none).
     if ( ! function_exists( 'owc_oat_get_character_edit_mode' ) ) {

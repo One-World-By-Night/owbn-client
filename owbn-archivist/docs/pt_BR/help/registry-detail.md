@@ -111,6 +111,7 @@ Quando só o Status e as duas caixas de email cabem a você, a ficha mostra os o
 ## Relacionados
 
 - [Archivist Registry](registry.md)
+- [Merge Characters](admin-merge-characters.md)
 - [Fazer um Pedido](submit.md)
 - [Quem Pode Fazer o Quê](roles.md)
 - [Guia do Arquivista](../admin-guide.md#personagens-e-o-registro)

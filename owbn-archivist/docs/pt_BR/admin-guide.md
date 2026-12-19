@@ -20,6 +20,7 @@ Uma configuração que cita um campo, um valor ou uma etapa que não existe falh
 - Um PC criado para um jogador ainda sem conta se vincula sozinho na primeira vez que a conta da pessoa chega ao site do Arquivista.
 - Um clã que não está na lista da sua Seita é um Sect Defector; a ficha o mantém e o marca. As listas são a [Creature Taxonomy](help/admin-taxonomy.md).
 - Os acessos decidem quais crônicas e escritórios de Coordenador veem um personagem. Aprovar um item que um escritório controla concede o acesso a esse escritório.
+- Dois registros do mesmo personagem (um segundo criado por uma aprovação, uma entrada repetida) são unidos em [Merge Characters](help/admin-merge-characters.md). O duplicado fica como alias do registro mantido, e a união pode ser desfeita.
 
 ## Contas
 

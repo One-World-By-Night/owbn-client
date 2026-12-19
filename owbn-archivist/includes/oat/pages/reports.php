@@ -323,8 +323,8 @@ function owc_oat_render_report( $report, $filters, $scope ) {
     // matches across ALL rows/pages, not just the currently visible page.
     $q = isset( $_GET['q'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['q'] ) ) ) : '';
 
-    // Build scope WHERE clause for characters.
-    $char_scope = '';
+    // Build scope WHERE clause for characters. A character merged into another is counted once, as the one it was merged into.
+    $char_scope = ' AND c.merged_into_id IS NULL';
     if ( ! $scope['is_global'] ) {
         $conditions = array();
         if ( ! empty( $scope['chronicles'] ) ) {
@@ -335,7 +335,7 @@ function owc_oat_render_report( $report, $filters, $scope ) {
             $slugs = implode( "','", array_map( 'esc_sql', $scope['genres'] ) );
             $conditions[] = "LOWER(c.creature_type) IN ('{$slugs}')";
         }
-        $char_scope = ! empty( $conditions ) ? ' AND (' . implode( ' OR ', $conditions ) . ')' : ' AND 1=0';
+        $char_scope .= ! empty( $conditions ) ? ' AND (' . implode( ' OR ', $conditions ) . ')' : ' AND 1=0';
     }
 
     // Build scope WHERE for entries.
